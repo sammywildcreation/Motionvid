@@ -10,3 +10,4 @@ videos/*/renders/*
 !videos/*/renders/seacof-promo.mp4
 videos/*/capture/
 !videos/*/renders/seacof-film.mp4
+!videos/*/renders/seacof-ad.mp4

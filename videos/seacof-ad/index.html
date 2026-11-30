@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>SEACOF PACKAGING — Bad packaging costs more</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/timing.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+      :root { --navy: #0b2550; --teal: #087c74; --yellow: #f7c744; --cream: #f4f1ea; --dark: #050e22; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--dark); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--dark); font-family: "DM Sans", sans-serif; color: #fff; }
+      .scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .shot { position: absolute; inset: 0; overflow: hidden; }
+      .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+      .scrim { position: absolute; inset: 0; background: url("assets/tex/scrim.png") center / cover no-repeat; }
+      .dim { position: absolute; inset: 0; background: rgba(5, 14, 34, 0.3); }
+      .hd { font-family: "Archivo", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.95; }
+      .w { display: inline-block; }
+
+      /* letterbox for the first act */
+      .lb { position: absolute; left: 0; width: 1920px; height: 104px; background: #000; }
+      #lb1 { top: 0; } #lb2 { bottom: 0; }
+
+      /* pain scenes */
+      .pain .lines { position: absolute; left: 110px; bottom: 170px; }
+      .pain .ln { display: block; font-size: 138px; opacity: 0; white-space: nowrap; }
+      .pain .ln.y { color: var(--yellow); }
+      .note { position: absolute; right: 110px; top: 190px; width: 520px; padding: 30px 34px; border-radius: 24px; background: rgba(255, 255, 255, 0.96); color: #1e2533; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); opacity: 0; }
+      .note .st { font-size: 40px; letter-spacing: 6px; color: #e0a800; }
+      .note .st i { font-style: normal; color: #cfd2d8; }
+      .note .q { margin-top: 12px; font-weight: 600; font-size: 34px; line-height: 1.25; }
+      .note .m { margin-top: 12px; font-size: 22px; color: #77756e; }
+      .note.x { display: flex; align-items: center; gap: 22px; width: auto; }
+      .note.x b { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: #c02a37; color: #fff; font-size: 34px; }
+      #clock { position: absolute; right: 110px; top: 190px; padding: 18px 34px; border-radius: 18px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.25); font-family: "Archivo"; font-weight: 800; font-size: 64px; letter-spacing: 0.02em; opacity: 0; }
+
+      /* pivot */
+      #pivot .txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+      #pivot .ln { display: block; font-size: 170px; white-space: nowrap; }
+      #pivot .ln .w { opacity: 0; }
+      #pivot .y { color: var(--yellow); }
+
+      /* reveal */
+      #reveal .col { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--navy); }
+      #r-logo { display: block; width: 760px; height: 210px; }
+      #r-line { margin-top: 50px; font-size: 120px; color: var(--navy); }
+
+      /* fix scenes */
+      .fix .after { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
+      .fix .bar { position: absolute; left: -4px; top: 0; width: 8px; height: 1080px; background: var(--yellow); box-shadow: 0 0 40px 6px rgba(247, 199, 68, 0.5); opacity: 0; }
+      .fix .copy { position: absolute; left: 110px; bottom: 96px; width: 1500px; }
+      .tag { display: inline-flex; align-items: center; height: 54px; padding: 0 24px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-family: "Archivo"; font-weight: 800; font-size: 24px; letter-spacing: 0.1em; opacity: 0; }
+      .fix h1 { margin-top: 24px; font-size: 112px; max-width: 1400px; }
+      .fix h1 em { font-style: normal; color: var(--yellow); }
+      .chips { display: flex; gap: 14px; margin-top: 30px; }
+      .chips span { display: flex; align-items: center; height: 64px; padding: 0 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.4); font-weight: 600; font-size: 28px; opacity: 0; }
+      .lbl { position: absolute; top: 60px; padding: 12px 22px; border-radius: 10px; font-family: "Archivo"; font-weight: 800; font-size: 22px; letter-spacing: 0.14em; opacity: 0; }
+      .lbl.b { left: 110px; background: rgba(0, 0, 0, 0.6); color: rgba(255, 255, 255, 0.85); }
+      .lbl.a { right: 110px; background: var(--teal); color: #fff; }
+
+      /* bulk */
+      #bulk .copy { position: absolute; left: 110px; top: 150px; }
+      #bulk .s { font-size: 84px; }
+      #bulk .big { display: block; font-size: 330px; line-height: 0.9; color: var(--yellow); }
+      #uk { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; display: flex; align-items: center; gap: 30px; padding: 0 110px; background: var(--navy); font-size: 84px; }
+      #uk small { font-family: "DM Sans"; font-weight: 500; font-size: 30px; text-transform: none; letter-spacing: 0; color: var(--yellow); }
+
+      /* end */
+      #end .bg { position: absolute; inset: 0; background: #0b2550 url("assets/tex/navy.png") center / cover no-repeat; }
+      #end .col { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #e-logo { display: block; width: 620px; height: 171px; }
+      #e-tag { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 56px; font-size: 92px; white-space: nowrap; }
+      #e-tag span { display: block; opacity: 0; }
+      #e-tag .y { color: var(--yellow); }
+      #e-cta { display: flex; gap: 22px; margin-top: 60px; opacity: 0; }
+      #e-cta div { display: flex; align-items: center; height: 92px; padding: 0 46px; border-radius: 999px; font-family: "Archivo"; font-weight: 800; font-size: 34px; }
+      #e-cta .p { background: var(--yellow); color: var(--navy); }
+      #e-cta .s { border: 2px solid rgba(255, 255, 255, 0.6); }
+      #e-mail { margin-top: 34px; font-size: 30px; font-weight: 500; color: rgba(255, 255, 255, 0.72); opacity: 0; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="50" data-fps="30" data-width="1920" data-height="1080">
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="50" data-track-index="20" data-volume="1"></audio>
+
+      <!-- ACT ONE — the pain -->
+      <section id="pa" class="clip scene pain" data-start="0" data-duration="3.6" data-track-index="0">
+        <div class="shot"><img src="assets/img/p-damaged.jpg" alt="Crushed wet parcel on a doorstep" /></div>
+        <div class="dim"></div><div class="scrim"></div>
+        <div class="note" id="pa-note"><div class="st">★<i>★★★★</i></div><div class="q">“Arrived crushed. Won’t be ordering again.”</div><div class="m">Customer review · just now</div></div>
+        <div class="lines hd"><span class="ln l1">One crushed parcel.</span><span class="ln l2 y">One bad review.</span></div>
+      </section>
+      <section id="pb" class="clip scene pain" data-start="3.6" data-duration="4.4" data-track-index="0">
+        <div class="shot"><img src="assets/img/p-leak.jpg" alt="Soggy torn takeaway bag with spilled food" /></div>
+        <div class="dim"></div><div class="scrim"></div>
+        <div class="note x" id="pb-note"><b>✕</b><div><div class="q" style="margin: 0">Refund requested</div><div class="m" style="margin-top: 4px">“The bag split before I got home.”</div></div></div>
+        <div class="lines hd"><span class="ln l1">One soggy bag.</span><span class="ln l2 y">One lost customer.</span></div>
+      </section>
+      <section id="pc" class="clip scene pain" data-start="8.0" data-duration="5.8" data-track-index="0">
+        <div class="shot"><img src="assets/img/p-chaos.jpg" alt="Stressed shop owner among mismatched boxes at night" /></div>
+        <div class="dim"></div><div class="scrim"></div>
+        <div id="clock">00:07</div>
+        <div class="lines hd"><span class="ln l1">Midnight.</span><span class="ln l2">Five suppliers.</span><span class="ln l3 y">Nothing fits.</span></div>
+      </section>
+
+      <!-- PIVOT -->
+      <section id="pivot" class="clip scene" data-start="13.8" data-duration="3.4" data-track-index="0">
+        <div class="txt hd"><span class="ln" id="pv1"></span><span class="ln" id="pv2"></span><span class="ln y" id="pv3"></span></div>
+      </section>
+
+      <!-- REVEAL -->
+      <section id="reveal" class="clip scene" data-start="17.2" data-duration="2.0" data-track-index="0">
+        <div class="shot" style="background: #f7c744"></div>
+        <div class="col"><img id="r-logo" src="assets/logo.svg" alt="SEACOF PACKAGING" /><div class="hd" id="r-line">So we fixed it.</div></div>
+      </section>
+
+      <!-- ACT TWO — the fix -->
+      <section id="f1" class="clip scene fix" data-start="19.2" data-duration="4.8" data-track-index="0">
+        <div class="shot before"><img src="assets/img/p-damaged.jpg" alt="Crushed parcel" /></div>
+        <div class="shot after"><img src="assets/img/s-strong.jpg" alt="Sturdy kraft boxes, mailing bags and tape" /></div>
+        <div class="shot" id="f1-b"><img src="assets/img/s-hands.jpg" alt="A pristine parcel handed over at the door" /></div>
+        <div class="bar"></div><div class="scrim"></div>
+        <div class="lbl b">BEFORE</div><div class="lbl a">WITH SEACOF</div>
+        <div class="copy"><div class="tag">THE FIX · 01</div><h1 class="hd">Built to protect <em>what you send.</em></h1><div class="chips"><span>Boxes</span><span>Mailing bags</span><span>Tape</span><span>Bubble wrap</span></div></div>
+      </section>
+      <section id="f2" class="clip scene fix" data-start="24.0" data-duration="4.2" data-track-index="0">
+        <div class="shot before"><img src="assets/img/p-leak.jpg" alt="Leaking takeaway bag" /></div>
+        <div class="shot after"><img src="assets/img/s-food.jpg" alt="Kraft takeaway boxes, cups and bag on a café counter" /></div>
+        <div class="bar"></div><div class="scrim"></div>
+        <div class="lbl b">BEFORE</div><div class="lbl a">WITH SEACOF</div>
+        <div class="copy"><div class="tag">THE FIX · 02</div><h1 class="hd">Made for the <em>journey home.</em></h1><div class="chips"><span>Takeaway boxes</span><span>Containers</span><span>Cups</span><span>Bags</span></div></div>
+      </section>
+      <section id="f3" class="clip scene fix" data-start="28.2" data-duration="3.8" data-track-index="0">
+        <div class="shot before"><img src="assets/img/p-chaos.jpg" alt="Messy stockroom" /></div>
+        <div class="shot after"><img src="assets/img/s-stock.jpg" alt="Organised shelves of packaging supplies" /></div>
+        <div class="bar"></div><div class="scrim"></div>
+        <div class="lbl b">BEFORE</div><div class="lbl a">WITH SEACOF</div>
+        <div class="copy"><div class="tag">THE FIX · 03</div><h1 class="hd">Everything you pack with. <em>One supplier.</em></h1><div class="chips"><span>General</span><span>Food &amp; takeaway</span><span>Pallet &amp; warehouse</span></div></div>
+      </section>
+      <section id="f4" class="clip scene fix" data-start="32.0" data-duration="4.2" data-track-index="0">
+        <div class="shot before"><img src="assets/img/p-plain.jpg" alt="Shelves of identical plain boxes" /></div>
+        <div class="shot after"><img src="assets/img/s-custom.jpg" alt="Custom-printed packaging set" /></div>
+        <div class="bar"></div><div class="scrim"></div>
+        <div class="lbl b">FORGETTABLE</div><div class="lbl a">YOURS</div>
+        <div class="copy"><div class="tag">THE FIX · 04</div><h1 class="hd">Your logo on it. <em>Remembered.</em></h1><div class="chips"><span>Printed boxes</span><span>Bags</span><span>Tape &amp; cups</span></div></div>
+      </section>
+
+      <!-- BULK -->
+      <section id="bulk" class="clip scene" data-start="36.2" data-duration="5.6" data-track-index="0">
+        <div class="shot"><img src="assets/img/s-pallet.jpg" alt="Wrapped pallet in a bright warehouse" /></div>
+        <div class="dim"></div><div class="scrim" style="transform: scaleY(-1)"></div>
+        <div class="copy hd"><span class="s" id="bk1" style="display: block">Bulk quotes in</span><span class="big" id="bk2">1–2</span><span class="s" id="bk3" style="display: block">working days.</span></div>
+        <div id="uk" class="hd">Delivered across the UK <small>with tracking where available</small></div>
+      </section>
+
+      <!-- END -->
+      <section id="end" class="clip scene" data-start="41.8" data-duration="8.2" data-track-index="0">
+        <div class="bg"></div>
+        <div class="col">
+          <img id="e-logo" src="assets/logo-white.svg" alt="SEACOF PACKAGING" />
+          <div id="e-tag" class="hd"><span id="e-t1">Packaging Everything.</span><span id="e-t2" class="y">Delivering Possibilities.</span></div>
+          <div id="e-cta"><div class="p">Shop now</div><div class="s">Request a bulk quote</div></div>
+          <div id="e-mail">info@seacofpackaging.co.uk · @seacofpackaging</div>
+        </div>
+      </section>
+
+      <div class="lb" id="lb1"></div><div class="lb" id="lb2"></div>
+      <div id="flash"></div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s) => document.querySelector(s);
+      const slam = (sel, t) => tl.fromTo(sel, { opacity: 0, scale: 1.35, x: -30 }, { opacity: 1, scale: 1, x: 0, duration: 0.28, ease: "expo.out", transformOrigin: "0% 100%" }, t);
+      const shake = (sel, t) => tl.fromTo(sel, { x: 0 }, { keyframes: [{ x: -14, duration: 0.04 }, { x: 11, duration: 0.05 }, { x: -6, duration: 0.05 }, { x: 0, duration: 0.06 }], immediateRender: false }, t);
+      const flash = (t, a = 0.5) => tl.fromTo("#flash", { opacity: a }, { opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, t);
+      const S = T.slams;
+
+      // ---------- ACT ONE
+      function pain(id, start, dur, from, to) {
+        tl.fromTo(`#${id} .shot img`, { scale: from }, { scale: to, duration: dur, ease: "none" }, start);
+      }
+      pain("pa", T.A, 3.6, 1.18, 1.06);
+      slam("#pa .l1", S[0]); shake("#pa .shot", S[0]);
+      slam("#pa .l2", S[1]); shake("#pa .shot", S[1]);
+      tl.fromTo("#pa-note", { opacity: 0, y: -60, rotation: 4 }, { opacity: 1, y: 0, rotation: -2, duration: 0.5, ease: "back.out(1.6)" }, S[1] + 0.15);
+
+      pain("pb", T.B, 4.4, 1.06, 1.2);
+      slam("#pb .l1", S[2]); shake("#pb .shot", S[2]);
+      slam("#pb .l2", S[3]); shake("#pb .shot", S[3]);
+      tl.fromTo("#pb-note", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.5, ease: "back.out(1.5)" }, S[3] + 0.2);
+
+      pain("pc", T.C, 5.8, 1.2, 1.05);
+      tl.fromTo("#clock", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, T.C + 0.2);
+      slam("#pc .l1", S[4]); slam("#pc .l2", S[5]); slam("#pc .l3", S[6]);
+      shake("#pc .shot", S[4]); shake("#pc .shot", S[5]); shake("#pc .shot", S[6]);
+      const clock = $("#clock"), ck = { v: 7 };
+      tl.fromTo(ck, { v: 7 }, { v: 11, duration: 5.4, ease: "none", onUpdate: () => { clock.textContent = "00:" + String(Math.floor(ck.v)).padStart(2, "0"); } }, T.C + 0.2);
+      tl.to("#pc .shot, #pc .lines, #clock", { opacity: 0, duration: 0.2, ease: "power2.in" }, T.D - 0.2);
+
+      // ---------- PIVOT
+      const pv = [["pv1", "Bad packaging", T.vo["04"]], ["pv2", "costs more than", T.vo["04"] + 0.95], ["pv3", "packaging.", T.vo["04"] + 2.0]];
+      pv.forEach(([id, text, t]) => text.split(" ").forEach((w, i) => {
+        const s = document.createElement("span"); s.className = "w"; s.textContent = w;
+        $("#" + id).appendChild(s); $("#" + id).appendChild(document.createTextNode(" "));
+        tl.fromTo(s, { opacity: 0, y: 60, scale: 1.2 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "expo.out" }, t + i * 0.3);
+      }));
+      tl.fromTo("#pivot .txt", { scale: 0.94 }, { scale: 1.04, duration: 3.4, ease: "none" }, T.D);
+      // letterbox opens as the film "comes alive"
+      tl.fromTo("#lb1", { yPercent: 0 }, { yPercent: -101, duration: 0.5, ease: "expo.inOut" }, T.E - 0.25);
+      tl.fromTo("#lb2", { yPercent: 0 }, { yPercent: 101, duration: 0.5, ease: "expo.inOut" }, T.E - 0.25);
+      flash(T.E, 0.9);
+
+      // ---------- REVEAL
+      tl.fromTo("#r-logo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, T.E + 0.02);
+      tl.fromTo("#r-line", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, T.vo["05"]);
+      tl.fromTo("#reveal .col", { scale: 1 }, { scale: 1.06, duration: 2, ease: "none" }, T.E);
+
+      // ---------- ACT TWO
+      function fix(id, start, dur, wipeAt, chipAt) {
+        const q = (x) => `#${id} ${x}`;
+        tl.fromTo(q(".before img"), { scale: 1.16 }, { scale: 1.08, duration: 1.2, ease: "expo.out" }, start);
+        tl.fromTo(q(".lbl.b"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, start + 0.05);
+        tl.fromTo(q(".after"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.75, ease: "power3.inOut" }, wipeAt);
+        tl.fromTo(q(".bar"), { x: 0, opacity: 1 }, { x: 1924, opacity: 1, duration: 0.75, ease: "power3.inOut" }, wipeAt);
+        tl.fromTo(q(".after img"), { scale: 1.14 }, { scale: 1.0, duration: start + dur - wipeAt, ease: "power1.out" }, wipeAt);
+        tl.to(q(".lbl.b"), { opacity: 0, duration: 0.2 }, wipeAt + 0.1);
+        tl.fromTo(q(".lbl.a"), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, wipeAt + 0.55);
+        tl.fromTo(q(".tag"), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, wipeAt + 0.3);
+        tl.fromTo(q("h1"), { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, wipeAt + 0.4);
+        tl.fromTo(q(".chips span"), { opacity: 0, y: 30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.8)", stagger: 0.25 }, chipAt);
+      }
+      fix("f1", T.F, 4.8, T.wipes[0], 20.6);
+      tl.fromTo("#f1-b", { opacity: 0 }, { opacity: 1, duration: 0.01 }, T.F2);
+      tl.fromTo("#f1-b img", { scale: 1.2 }, { scale: 1.04, duration: T.G - T.F2, ease: "power2.out" }, T.F2);
+      tl.to("#f1 .lbl.a", { opacity: 0, duration: 0.1 }, T.F2 - 0.1);
+      flash(T.F2, 0.35);
+      fix("f2", T.G, 4.2, T.wipes[1], 25.3);
+      fix("f3", T.H, 3.8, T.wipes[2], 29.4);
+      fix("f4", T.I, 4.2, T.wipes[3], 33.6);
+      flash(T.wipes[3] + 0.7, 0.25);
+
+      // ---------- BULK
+      tl.fromTo("#bulk .shot img", { scale: 1.18 }, { scale: 1.02, duration: 5.6, ease: "power1.out" }, T.J);
+      tl.fromTo("#bk1", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, T.vo["10"]);
+      tl.fromTo("#bk2", { opacity: 0, scale: 0.5, transformOrigin: "0% 60%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, T.vo["10"] + 0.9);
+      tl.fromTo("#bk3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, T.vo["10"] + 1.5);
+      tl.fromTo("#uk", { yPercent: 101 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, T.uk - 0.1);
+      flash(T.K, 0.6);
+
+      // ---------- END
+      tl.fromTo("#e-logo", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.5)" }, T.K + 0.15);
+      tl.fromTo("#e-t1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, T.vo["11"] + 1.55);
+      tl.fromTo("#e-t2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, T.vo["11"] + 3.0);
+      tl.fromTo("#e-cta", { opacity: 0, y: 40, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, T.K + 5.6);
+      tl.fromTo("#e-mail", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T.K + 6.0);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
