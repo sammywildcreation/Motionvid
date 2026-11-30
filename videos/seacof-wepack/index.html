@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>SEACOF PACKAGING — You sell it. We supply the packaging.</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/timing.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+      :root { --navy: #0b2550; --teal: #087c74; --yellow: #f7c744; --cream: #f4f1ea; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--cream); font-family: "DM Sans", sans-serif; color: var(--navy); }
+      #scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .hd { font-family: "Archivo", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.98; }
+      #eyebrow { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font-weight: 600; font-size: 28px; letter-spacing: 0.22em; color: var(--teal); opacity: 0; }
+
+      .who { position: absolute; left: 0; right: 0; top: 160px; display: flex; justify-content: center; opacity: 0; }
+      .who span { display: flex; align-items: center; height: 60px; padding: 0 28px; border-radius: 999px; background: var(--navy); color: #fff; font-family: "Archivo"; font-weight: 800; font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; }
+      .blk { position: absolute; left: 50px; right: 50px; top: 250px; text-align: center; }
+      .la, .lb { opacity: 0; }
+      .la { font-size: 74px; white-space: nowrap; }
+      .lb { margin-top: 14px; font-size: 62px; color: var(--teal); }
+      .big { position: absolute; left: 50px; right: 50px; top: 700px; text-align: center; font-size: 150px; opacity: 0; }
+      .big em { font-style: normal; color: var(--teal); }
+
+      /* stage centre for products and packs */
+      .obj { position: absolute; left: 540px; top: 1090px; display: block; opacity: 0; visibility: hidden; filter: drop-shadow(0 26px 26px rgba(40, 24, 6, 0.28)); }
+      .tick { position: absolute; left: 0; right: 0; top: 1560px; display: flex; justify-content: center; opacity: 0; }
+      .tick span { display: flex; align-items: center; gap: 16px; height: 84px; padding: 0 36px 0 14px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-family: "Archivo"; font-weight: 800; font-size: 34px; }
+      .tick b { display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 30px; }
+      .ringfx { position: absolute; left: 540px; top: 1090px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 10px solid var(--yellow); opacity: 0; }
+
+      /* the box (beat 4) */
+      #boxg { position: absolute; left: 540px; top: 1090px; width: 0; height: 0; opacity: 0; }
+      #floor { position: absolute; left: -250px; top: -250px; width: 500px; height: 500px; background: #a37d52 url("assets/tex/kraft.png") center / 500px 500px; box-shadow: 0 50px 90px -30px rgba(60, 40, 15, 0.55); }
+      #floor i { position: absolute; inset: 0; display: block; background: rgba(40, 24, 6, 0.36); box-shadow: inset 0 0 60px 18px rgba(30, 16, 2, 0.55); }
+      #inbox { position: absolute; left: 0; top: 0; display: block; opacity: 0; }
+      #flaps, .lift { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+      #flaps { perspective: 2600px; }
+      .lift { transform: translateZ(3px); }
+      .flap { position: absolute; background: #c9a070 url("assets/tex/kraft.png") center / 500px 500px; box-shadow: inset 0 0 0 2px rgba(90, 60, 25, 0.25); }
+      #fl { left: -500px; top: -250px; width: 250px; height: 500px; transform-origin: 100% 50%; }
+      #fr { left: 250px; top: -250px; width: 250px; height: 500px; transform-origin: 0% 50%; }
+      #ft { left: -250px; top: -500px; width: 500px; height: 250px; transform-origin: 50% 100%; background-color: #d2aa7a; }
+      #fb { left: -250px; top: 250px; width: 500px; height: 250px; transform-origin: 50% 0%; background-color: #d2aa7a; }
+      #tape { position: absolute; left: -282px; top: -36px; width: 564px; height: 72px; background: rgba(226, 204, 168, 0.82); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(120, 90, 50, 0.18); transform-origin: 0% 50%; opacity: 0; }
+
+      /* grid captions */
+      .gcap { position: absolute; width: 440px; text-align: center; font-family: "Archivo"; font-weight: 800; font-size: 28px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); opacity: 0; }
+
+      #logo { position: absolute; left: 230px; top: 640px; width: 620px; height: 171px; opacity: 0; }
+      #sub { position: absolute; left: 80px; right: 80px; top: 900px; text-align: center; font-size: 44px; font-weight: 500; line-height: 1.3; color: rgba(11, 37, 80, 0.8); opacity: 0; }
+      #tagline { position: absolute; left: 0; right: 0; top: 1230px; text-align: center; font-size: 64px; white-space: nowrap; }
+      #tagline div { opacity: 0; }
+      #tagline .t { color: var(--teal); }
+      #cta { position: absolute; left: 0; right: 0; top: 1500px; display: flex; justify-content: center; gap: 16px; opacity: 0; }
+      #cta div { display: flex; align-items: center; height: 92px; padding: 0 40px; border-radius: 999px; font-family: "Archivo"; font-weight: 800; font-size: 34px; }
+      #cta .p { background: var(--yellow); color: var(--navy); }
+      #cta .s { background: var(--navy); color: #fff; }
+      #mail { position: absolute; left: 0; right: 0; top: 1640px; text-align: center; font-size: 28px; font-weight: 500; color: rgba(11, 37, 80, 0.65); opacity: 0; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26" data-fps="30" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="26" data-track-index="20" data-volume="1"></audio>
+      <section id="scene" class="clip" data-start="0" data-duration="26" data-track-index="0">
+        <div id="eyebrow">SEACOF PACKAGING</div>
+        <div class="big hd" id="intro">Whatever <em>you sell…</em></div>
+
+        <!-- beat labels -->
+        <div class="who" id="w1"><span>Online shops</span></div>
+        <div class="blk">
+          <div class="la hd" id="a1">You sell the tee.</div>
+          <div class="lb hd" id="b1">We supply the mailing bag.</div>
+        </div>
+        <div class="who" id="w2"><span>Takeaways &amp; restaurants</span></div>
+        <div class="blk">
+          <div class="la hd" id="a2">You sell the burger.</div>
+          <div class="lb hd" id="b2">We supply the box.</div>
+        </div>
+        <div class="who" id="w3"><span>Bakeries &amp; cafés</span></div>
+        <div class="blk">
+          <div class="la hd" id="a3">You sell the pastries.</div>
+          <div class="lb hd" id="b3">We supply the bag.</div>
+        </div>
+        <div class="who" id="w4"><span>Gift shops &amp; makers</span></div>
+        <div class="blk">
+          <div class="la hd" id="a4">You sell the gift.</div>
+          <div class="lb hd" id="b4">We supply the wrap, the box and the tape.</div>
+        </div>
+
+        <!-- products -->
+        <img class="obj" id="p1" src="assets/img/tshirt.png" alt="Folded T-shirt" style="width: 500px; margin: -308px 0 0 -250px" />
+        <img class="obj" id="p2" src="assets/img/burger.png" alt="Burger and chips" style="width: 620px; margin: -255px 0 0 -310px" />
+        <img class="obj" id="p3" src="assets/img/croissants.png" alt="Croissants" style="width: 540px; margin: -292px 0 0 -270px" />
+        <img class="obj" id="p4" src="assets/img/mug.png" alt="Ceramic mug" style="width: 440px; margin: -206px 0 0 -220px" />
+
+        <!-- the box for beat 4 -->
+        <div id="boxg">
+          <div id="floor"><i></i></div>
+          <img id="inbox" src="assets/img/bubble.png" alt="Bubble-wrapped gift" style="width: 330px; margin: -126px 0 0 -165px" />
+          <div id="flaps">
+            <div class="flap" id="fl"></div>
+            <div class="flap" id="fr"></div>
+            <div class="lift"><div class="flap" id="ft"></div><div class="flap" id="fb"></div></div>
+          </div>
+          <div id="tape"></div>
+        </div>
+
+        <!-- Seacof packaging -->
+        <img class="obj" id="k1" src="assets/img/mailers.png" alt="Mailing bags" style="width: 600px; margin: -361px 0 0 -300px" />
+        <img class="obj" id="k2" src="assets/img/foodbox.png" alt="Takeaway box" style="width: 640px; margin: -310px 0 0 -320px" />
+        <img class="obj" id="k3" src="assets/img/bag.png" alt="Paper bag" style="width: 470px; margin: -370px 0 0 -235px" />
+        <img class="obj" id="k4" src="assets/img/bubble.png" alt="Bubble wrap" style="width: 600px; margin: -229px 0 0 -300px" />
+
+        <div class="ringfx" id="rf1"></div><div class="ringfx" id="rf2"></div><div class="ringfx" id="rf3"></div>
+        <div class="tick" id="t1"><span><b>✓</b>Packed in Seacof</span></div>
+        <div class="tick" id="t2"><span><b>✓</b>Packed in Seacof</span></div>
+        <div class="tick" id="t3"><span><b>✓</b>Packed in Seacof</span></div>
+        <div class="tick" id="t4"><span><b>✓</b>Packed in Seacof</span></div>
+
+        <div class="big hd" id="g-head" style="top: 160px; font-size: 100px">Your goods. <em>Our packaging.</em></div>
+        <div class="gcap" id="gc1" style="left: 70px; top: 1010px">Mailing bags</div>
+        <div class="gcap" id="gc2" style="left: 570px; top: 1010px">Takeaway boxes</div>
+        <div class="gcap" id="gc3" style="left: 70px; top: 1560px">Paper bags</div>
+        <div class="gcap" id="gc4" style="left: 570px; top: 1560px">Boxes, wrap &amp; tape</div>
+
+        <img id="logo" src="assets/logo.svg" alt="SEACOF PACKAGING" />
+        <div id="sub">The packaging supplier behind online shops, kitchens, cafés and warehouses.</div>
+        <div class="hd" id="tagline"><div id="tg1">Packaging everything.</div><div id="tg2" class="t">Delivering possibilities.</div></div>
+        <div id="cta"><div class="p">Shop now</div><div class="s">Request a bulk quote</div></div>
+        <div id="mail">info@seacofpackaging.co.uk · @seacofpackaging</div>
+        <div id="flash"></div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const rise = (id, t, y = 50) => tl.fromTo(id, { opacity: 0, y, scale: 1.06 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "expo.out" }, t);
+      const out = (id, t) => tl.to(id, { opacity: 0, y: -40, duration: 0.22, ease: "power2.in" }, t);
+
+      tl.set(".obj", { visibility: "visible" }, 0);
+      tl.set(".obj", { opacity: 0 }, 0);
+      tl.fromTo("#eyebrow", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.2);
+      rise("#intro", T.intro, 70);
+      out("#intro", T.beats[0] - 0.3);
+
+      // one beat: the business's product lands, then Seacof's packaging lands over it
+      function beat(i, s) {
+        const p = "#p" + i, k = "#k" + i, pk = s + T.packAt, end = s + T.beatLen;
+        rise("#w" + i, s);
+        rise("#a" + i, s + 0.1);
+        tl.set(p, { opacity: 1 }, s);
+        tl.fromTo(p, { x: -900, y: -120, scale: 1.5, rotation: -28 }, { immediateRender: false, x: 0, y: 0, scale: 1, rotation: -4, duration: 0.5, ease: "power3.out" }, s);
+        tl.fromTo(p, { rotation: -4 }, { rotation: 2, duration: T.packAt - 0.5, ease: "sine.inOut", immediateRender: false }, s + 0.5);
+        // packaging arrives
+        rise("#b" + i, pk + 0.05);
+        tl.set(k, { opacity: 1 }, pk);
+        tl.fromTo(k, { x: 900, y: -160, scale: 1.7, rotation: 30 }, { immediateRender: false, x: 0, y: 0, scale: 1, rotation: 3, duration: 0.45, ease: "power3.in" }, pk);
+        tl.fromTo(p, { scale: 1 }, { scale: 0.72, duration: 0.18, ease: "power2.in", immediateRender: false }, pk + 0.3);
+        tl.set(p, { opacity: 0 }, pk + 0.48);
+        tl.fromTo(k, { scale: 1 }, { scale: 1.07, duration: 0.09, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, pk + 0.45);
+        tl.fromTo("#rf" + i, { opacity: 0.9, scale: 0.6 }, { opacity: 0, scale: 3.2, duration: 0.6, ease: "power2.out", immediateRender: false }, pk + 0.45);
+        tl.fromTo("#t" + i, { opacity: 0, y: 40, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, pk + 0.55);
+        // clear
+        ["#w" + i, "#a" + i, "#b" + i, "#t" + i].forEach((e) => out(e, end - 0.25));
+        tl.to(k, { x: -900, y: 120, rotation: -24, duration: 0.3, ease: "power3.in" }, end - 0.3);
+        tl.set(k, { opacity: 0 }, end);
+      }
+      T.beats.forEach((s, i) => beat(i + 1, s));
+
+      // beat 4: the gift gets wrapped, boxed and taped
+      const M = T.mug;
+      rise("#w4", M); rise("#a4", M + 0.1);
+      tl.set("#p4", { opacity: 1 }, M);
+      tl.fromTo("#p4", { x: -900, y: -120, scale: 1.5, rotation: -28 }, { immediateRender: false, x: 0, y: 0, scale: 1, rotation: -6, duration: 0.5, ease: "power3.out" }, M);
+      rise("#b4", T.wrap + 0.05);
+      tl.set("#k4", { opacity: 1 }, T.wrap);
+      tl.fromTo("#k4", { x: 900, y: -160, scale: 1.7, rotation: 30 }, { immediateRender: false, x: 0, y: 0, scale: 1, rotation: 4, duration: 0.45, ease: "power3.in" }, T.wrap);
+      tl.fromTo("#p4", { scale: 1 }, { scale: 0.72, duration: 0.18, ease: "power2.in", immediateRender: false }, T.wrap + 0.3);
+      tl.set("#p4", { opacity: 0 }, T.wrap + 0.48);
+      tl.fromTo("#k4", { scale: 1 }, { scale: 1.07, duration: 0.09, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, T.wrap + 0.45);
+      // open box rises underneath, the wrapped gift drops in
+      tl.fromTo("#boxg", { opacity: 0, scale: 0.5, y: 500 }, { opacity: 1, scale: 0.86, y: 0, duration: 0.5, ease: "expo.out" }, T.box);
+      tl.fromTo("#k4", { scale: 1, rotation: 4 }, { scale: 0.47, rotation: 0, duration: 0.4, ease: "power3.in", immediateRender: false }, T.into);
+      tl.set("#inbox", { opacity: 1 }, T.into + 0.4);
+      tl.set("#k4", { opacity: 0 }, T.into + 0.4);
+      tl.fromTo("#boxg", { scale: 0.86 }, { scale: 0.89, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, T.into + 0.4);
+      tl.fromTo("#fl", { rotationY: 0 }, { rotationY: 180, duration: 0.42, ease: "power2.inOut" }, T.fold1);
+      tl.fromTo("#fr", { rotationY: 0 }, { rotationY: -180, duration: 0.42, ease: "power2.inOut" }, T.fold1 + 0.18);
+      tl.fromTo("#ft", { rotationX: 0 }, { rotationX: -180, duration: 0.42, ease: "power2.inOut" }, T.fold2);
+      tl.fromTo("#fb", { rotationX: 0 }, { rotationX: 180, duration: 0.42, ease: "power2.inOut" }, T.fold2 + 0.18);
+      tl.set("#tape", { opacity: 1 }, T.tape);
+      tl.fromTo("#tape", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power1.inOut" }, T.tape);
+      tl.fromTo("#t4", { opacity: 0, y: 40, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, T.tape + 0.75);
+      ["#w4", "#a4", "#b4", "#t4"].forEach((e) => out(e, T.grid - 0.3));
+
+      // grid: your goods, our packaging
+      const G = T.grid;
+      tl.fromTo("#flash", { opacity: 0.6 }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, G);
+      rise("#g-head", G + 0.05, 70);
+      const slots = [[-250, -330, 0.6], [250, -330, 0.56], [-250, 220, 0.62]];
+      slots.forEach(([x, y, sc], i) => {
+        tl.set("#k" + (i + 1), { opacity: 1 }, G + 0.12 + i * 0.1);
+        tl.fromTo("#k" + (i + 1), { x: i % 2 ? 900 : -900, y: y - 200, scale: sc * 1.6, rotation: i % 2 ? 25 : -25 }, { x, y, scale: sc, rotation: i % 2 ? 4 : -4, duration: 0.5, ease: "back.out(1.3)", immediateRender: false }, G + 0.12 + i * 0.1);
+      });
+      tl.fromTo("#boxg", { x: 0, y: 0, scale: 0.86 }, { x: 250, y: 220, scale: 0.5, duration: 0.5, ease: "back.out(1.3)", immediateRender: false }, G + 0.42);
+      ["#gc1", "#gc2", "#gc3", "#gc4"].forEach((c, i) => tl.fromTo(c, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, G + 0.6 + i * 0.1));
+      [1, 2, 3].forEach((i) => tl.fromTo("#k" + i, { y: slots[i - 1][1] }, { y: slots[i - 1][1] - 12, duration: 1.1 + i * 0.1, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, G + 0.75));
+
+      // end card
+      const L = T.logo;
+      tl.to(["#k1", "#k2", "#k3", "#boxg", "#gc1", "#gc2", "#gc3", "#gc4", "#g-head"], { opacity: 0, scale: 0.6, duration: 0.3, ease: "power3.in", stagger: 0.02 }, L - 0.35);
+      tl.fromTo("#logo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.7)" }, L);
+      tl.fromTo("#sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, L + 0.4);
+      tl.fromTo("#tg1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, L + 0.9);
+      tl.fromTo("#tg2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, L + 1.3);
+      tl.fromTo("#cta", { opacity: 0, y: 40, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, T.cta);
+      tl.fromTo("#mail", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T.cta + 0.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
