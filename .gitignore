@@ -9,3 +9,4 @@ node_modules/
 videos/*/renders/*
 !videos/*/renders/seacof-promo.mp4
 videos/*/capture/
+!videos/*/renders/seacof-film.mp4
