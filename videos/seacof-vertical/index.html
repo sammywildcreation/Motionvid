@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>SEACOF PACKAGING — It packs itself</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/timing.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+      :root { --navy: #0b2550; --teal: #087c74; --yellow: #f7c744; --cream: #f4f1ea; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--cream); font-family: "DM Sans", sans-serif; color: var(--navy); }
+      #scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      #stage { position: absolute; inset: 0; transform-origin: 540px 1000px; }
+      .hd { font-family: "Archivo", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.96; }
+
+      .hl { position: absolute; left: 60px; right: 60px; top: 150px; text-align: center; font-size: 104px; opacity: 0; }
+      .hl em { font-style: normal; color: var(--teal); }
+      #eyebrow { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font-weight: 600; font-size: 28px; letter-spacing: 0.22em; color: var(--teal); opacity: 0; }
+
+      #boxg { position: absolute; left: 540px; top: 1000px; width: 0; height: 0; }
+      #floor { position: absolute; left: -250px; top: -250px; width: 500px; height: 500px; background: #a37d52 url("assets/tex/kraft.png") center / 500px 500px; box-shadow: 0 50px 90px -30px rgba(60, 40, 15, 0.55); }
+      #floor i { position: absolute; inset: 0; display: block; background: rgba(40, 24, 6, 0.36); box-shadow: inset 0 0 60px 18px rgba(30, 16, 2, 0.55); }
+      .it { position: absolute; left: 0; top: 0; display: block; opacity: 0; filter: drop-shadow(0 14px 14px rgba(40, 24, 6, 0.35)); }
+      #flaps, .lift { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+      #flaps { perspective: 2600px; }
+      .lift { transform: translateZ(3px); }
+      .flap { position: absolute; background: #c9a070 url("assets/tex/kraft.png") center / 500px 500px; box-shadow: inset 0 0 0 2px rgba(90, 60, 25, 0.25); }
+      #fl { left: -500px; top: -250px; width: 250px; height: 500px; transform-origin: 100% 50%; }
+      #fr { left: 250px; top: -250px; width: 250px; height: 500px; transform-origin: 0% 50%; }
+      #ft { left: -250px; top: -500px; width: 500px; height: 250px; transform-origin: 50% 100%; background-color: #d2aa7a; }
+      #fb { left: -250px; top: 250px; width: 500px; height: 250px; transform-origin: 50% 0%; background-color: #d2aa7a; }
+      #tape { position: absolute; left: -282px; top: -36px; width: 564px; height: 72px; background: rgba(226, 204, 168, 0.82); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(120, 90, 50, 0.18); transform-origin: 0% 50%; opacity: 0; }
+      #sticker { position: absolute; left: 20px; top: 70px; width: 210px; height: 88px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--cream); box-shadow: 0 2px 0 rgba(11, 37, 80, 0.18); opacity: 0; }
+      #sticker img { display: block; width: 174px; height: 48px; }
+
+      .chip { position: absolute; left: 0; right: 0; top: 1470px; display: flex; justify-content: center; opacity: 0; }
+      .chip span { display: flex; align-items: center; gap: 18px; height: 92px; padding: 0 40px 0 16px; border-radius: 999px; background: var(--navy); color: #fff; font-family: "Archivo"; font-weight: 800; font-size: 40px; }
+      .chip b { display: flex; align-items: center; justify-content: center; width: 62px; height: 62px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-size: 28px; }
+
+      .bub { position: absolute; padding: 26px 36px; border-radius: 34px; font-weight: 600; font-size: 46px; box-shadow: 0 24px 50px -24px rgba(11, 37, 80, 0.5); opacity: 0; }
+      #bub1 { left: 110px; top: 470px; background: #fff; color: var(--navy); border-bottom-left-radius: 8px; }
+      #bub2 { right: 110px; top: 320px; background: var(--navy); color: #fff; border-bottom-right-radius: 8px; }
+
+      #route { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; fill: none; }
+      #rpath { stroke: var(--yellow); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+      #pin { position: absolute; left: 800px; top: 560px; width: 0; height: 0; opacity: 0; }
+      #pin i { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 12px rgba(8, 124, 116, 0.2); display: block; }
+      #pin span { position: absolute; left: -330px; top: -22px; width: 300px; text-align: right; font-family: "Archivo"; font-weight: 800; font-size: 34px; white-space: nowrap; }
+
+      #logo { position: absolute; left: 260px; top: 922px; width: 560px; height: 155px; opacity: 0; }
+      #tagline { position: absolute; left: 0; right: 0; top: 1600px; text-align: center; font-size: 66px; }
+      #tagline div { opacity: 0; }
+      #tagline .t { color: var(--teal); }
+      #cta { position: absolute; left: 0; right: 0; top: 1756px; display: flex; justify-content: center; gap: 16px; opacity: 0; }
+      #cta div { display: flex; align-items: center; height: 84px; padding: 0 38px; border-radius: 999px; font-family: "Archivo"; font-weight: 800; font-size: 32px; }
+      #cta .p { background: var(--yellow); color: var(--navy); }
+      #cta .s { background: var(--navy); color: #fff; }
+      #mail { position: absolute; left: 0; right: 0; top: 1858px; text-align: center; font-size: 26px; font-weight: 500; color: rgba(11, 37, 80, 0.65); opacity: 0; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24" data-fps="30" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="24" data-track-index="20" data-volume="1"></audio>
+      <section id="scene" class="clip" data-start="0" data-duration="24" data-track-index="0">
+        <div id="stage">
+          <svg id="route" viewBox="0 0 1080 1920"><path id="rpath" pathLength="1" d="" /></svg>
+          <div id="pin"><i></i><span>Your customer</span></div>
+
+          <div id="boxg">
+            <div id="floor"><i></i></div>
+            <img class="it" id="it1" src="assets/img/mailers.png" alt="Mailing bags" style="width: 150px; margin: -90px 0 0 -75px" />
+            <img class="it" id="it2" src="assets/img/tape.png" alt="Packing tape" style="width: 150px; margin: -76px 0 0 -75px" />
+            <img class="it" id="it3" src="assets/img/cup.png" alt="Paper cup" style="width: 160px; margin: -78px 0 0 -80px" />
+            <img class="it" id="it4" src="assets/img/foodbox.png" alt="Takeaway box" style="width: 156px; margin: -76px 0 0 -78px" />
+            <img class="it" id="it5" src="assets/img/bag.png" alt="Paper carrier bag" style="width: 122px; margin: -96px 0 0 -61px" />
+            <img class="it" id="it6" src="assets/img/bubble.png" alt="Bubble wrap" style="width: 176px; margin: -67px 0 0 -88px" />
+            <div id="flaps">
+              <div class="flap" id="fl"></div>
+              <div class="flap" id="fr"></div>
+              <div class="lift"><div class="flap" id="ft"></div><div class="flap" id="fb"></div></div>
+            </div>
+            <div id="tape"></div>
+            <div id="sticker"><img src="assets/logo.svg" alt="SEACOF PACKAGING" /></div>
+          </div>
+
+          <div class="bub" id="bub1">Sealed. Where to? 📦</div>
+          <div class="bub" id="bub2">Your customer’s door.</div>
+          <img id="logo" src="assets/logo.svg" alt="SEACOF PACKAGING" />
+        </div>
+
+        <div id="eyebrow">SEACOF PACKAGING</div>
+        <div class="hl hd" id="h0">It packs <em>itself.</em></div>
+        <div class="hl hd" id="h1">Sealed <em>tight.</em></div>
+        <div class="hl hd" id="h2">Delivered across <em>the UK.</em></div>
+        <div class="hl hd" id="h3">Everything you <em>pack with.</em></div>
+
+        <div class="chip" id="c1"><span><b>1</b>Mailing bags</span></div>
+        <div class="chip" id="c2"><span><b>2</b>Packing tape</span></div>
+        <div class="chip" id="c3"><span><b>3</b>Cups &amp; lids</span></div>
+        <div class="chip" id="c4"><span><b>4</b>Takeaway boxes</span></div>
+        <div class="chip" id="c5"><span><b>5</b>Paper bags</span></div>
+        <div class="chip" id="c6"><span><b>6</b>Bubble wrap</span></div>
+
+        <div class="hd" id="tagline"><div id="tg1">Packaging everything.</div><div id="tg2" class="t">Delivering possibilities.</div></div>
+        <div id="cta"><div class="p">Shop now</div><div class="s">Request a bulk quote</div></div>
+        <div id="mail">info@seacofpackaging.co.uk · @seacofpackaging</div>
+        <div id="flash"></div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s) => document.querySelector(s);
+      const hlIn = (id, t) => tl.fromTo(id, { opacity: 0, y: 60, scale: 1.08 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out" }, t);
+      const hlOut = (id, t) => tl.to(id, { opacity: 0, y: -50, duration: 0.25, ease: "power2.in" }, t);
+
+      // ---- flat sheet drops in, flaps open flat
+      tl.fromTo("#eyebrow", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.2);
+      tl.fromTo("#boxg", { opacity: 0, scale: 1.7, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.55, ease: "power3.in" }, T.drop - 0.2);
+      tl.fromTo("#boxg", { y: 0 }, { y: 14, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, T.drop + 0.35);
+      hlIn("#h0", 0.9);
+
+      // ---- products slide in and nest
+      const slots = [[-158, -118, -8], [0, -122, 0], [158, -118, 10], [-158, 124, 6], [0, 122, -4], [158, 126, -6]];
+      const from = [[-900, -500], [900, -300], [-900, 200], [900, 500], [-900, 700], [900, -700]];
+      T.items.forEach((t, i) => {
+        const id = "#it" + (i + 1), [sx, sy, sr] = slots[i], [fx, fy] = from[i];
+        tl.fromTo(id, { opacity: 1, x: fx, y: fy, scale: 2.1, rotation: sr + (i % 2 ? 50 : -50) }, { opacity: 1, x: sx, y: sy, scale: 1, rotation: sr, duration: 0.5, ease: "power3.out" }, t);
+        tl.fromTo("#boxg", { scale: 1 }, { scale: 1.025, duration: 0.07, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, t + 0.44);
+        tl.fromTo("#c" + (i + 1), { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, t + 0.15);
+        tl.to("#c" + (i + 1), { opacity: 0, y: -30, duration: 0.18, ease: "power2.in" }, i < 5 ? T.items[i + 1] - 0.05 : T.fold1 - 0.15);
+      });
+
+      // ---- flaps fold themselves shut
+      hlOut("#h0", T.fold1 - 0.2);
+      tl.fromTo("#fl", { rotationY: 0 }, { rotationY: 180, duration: 0.42, ease: "power2.inOut" }, T.fold1);
+      tl.fromTo("#fr", { rotationY: 0 }, { rotationY: -180, duration: 0.42, ease: "power2.inOut" }, T.fold1 + 0.18);
+      tl.fromTo("#ft", { rotationX: 0 }, { rotationX: -180, duration: 0.42, ease: "power2.inOut" }, T.fold2);
+      tl.fromTo("#fb", { rotationX: 0 }, { rotationX: 180, duration: 0.42, ease: "power2.inOut" }, T.fold2 + 0.18);
+
+      // ---- close-up: tape runs the seam, logo sticker stamps on
+      tl.fromTo("#stage", { scale: 1 }, { scale: 1.5, duration: 0.6, ease: "expo.inOut" }, T.zoom);
+      tl.set("#tape", { opacity: 1 }, T.tape);
+      tl.fromTo("#tape", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power1.inOut" }, T.tape);
+      hlIn("#h1", T.tape + 0.5);
+      tl.fromTo("#sticker", { opacity: 0, scale: 2.2, rotation: -14 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.3, ease: "power4.in" }, T.stamp - 0.3);
+      tl.fromTo("#boxg", { y: 0 }, { y: 10, duration: 0.07, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, T.stamp);
+      tl.fromTo("#stage", { scale: 1.5 }, { scale: 1, duration: 0.6, ease: "expo.inOut", immediateRender: false }, T.chat1 - 0.55);
+      hlOut("#h1", T.chat1 - 0.3);
+
+      // ---- the box asks where it's going
+      tl.fromTo("#bub1", { opacity: 0, scale: 0.6, y: 40, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(1.8)" }, T.chat1);
+      tl.fromTo("#bub2", { opacity: 0, scale: 0.6, y: 40, transformOrigin: "100% 100%" }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(1.8)" }, T.chat2);
+      tl.to(["#bub1", "#bub2"], { opacity: 0, y: -40, duration: 0.25, ease: "power2.in" }, T.route - 0.25);
+
+      // ---- the journey
+      const P = (p) => [250 + 550 * p + 170 * Math.sin(p * Math.PI * 2), 1560 - 1000 * p];
+      let d = "";
+      for (let i = 0; i <= 60; i++) { const [x, y] = P(i / 60); d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }
+      $("#rpath").setAttribute("d", d);
+      tl.fromTo("#boxg", { x: 0, y: 0, scale: 1 }, { x: -290, y: 560, scale: 0.34, duration: 0.6, ease: "power3.inOut", immediateRender: false }, T.route - 0.1);
+      tl.fromTo("#pin", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, T.route + 0.3);
+      tl.fromTo("#rpath", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: T.arrive - T.route - 0.6, ease: "power2.inOut" }, T.route + 0.5);
+      const bx = $("#boxg"), jp = { p: 0 };
+      tl.fromTo(jp, { p: 0 }, { p: 1, duration: T.arrive - T.route - 0.6, ease: "power2.inOut", onUpdate: () => {
+        if (tl.time() < T.route + 0.45) return;
+        const [x, y] = P(jp.p);
+        gsap.set(bx, { x: x - 540, y: y - 1000, rotation: Math.sin(jp.p * Math.PI * 2) * 10 });
+      } }, T.route + 0.5);
+      tl.fromTo("#pin i", { scale: 1 }, { scale: 1.6, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, T.arrive);
+      tl.to("#pin span", { opacity: 0, duration: 0.25 }, T.arrive - 0.5);
+      hlIn("#h2", T.arrive - 0.1);
+      hlOut("#h2", T.burst - 0.45);
+      tl.to(["#route", "#pin"], { opacity: 0, duration: 0.3 }, T.burst - 0.55);
+      tl.fromTo("#boxg", { x: 260, y: -440, scale: 0.34, rotation: 0 }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.5, ease: "power3.inOut", immediateRender: false }, T.burst - 0.55);
+
+      // ---- it bursts open: the whole range
+      tl.set(["#tape", "#sticker"], { opacity: 0 }, T.burst - 0.02);
+      tl.fromTo("#flash", { opacity: 0.7 }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, T.burst);
+      tl.fromTo("#ft", { rotationX: -180 }, { rotationX: 0, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, T.burst);
+      tl.fromTo("#fb", { rotationX: 180 }, { rotationX: 0, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, T.burst);
+      tl.fromTo("#fl", { rotationY: 180 }, { rotationY: 0, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, T.burst + 0.05);
+      tl.fromTo("#fr", { rotationY: -180 }, { rotationY: 0, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, T.burst + 0.05);
+      const ring = [[-350, -360, -14], [0, -470, 6], [350, -360, 12], [-360, 250, 10], [0, 330, -6], [360, 250, -12]];
+      ring.forEach(([rx, ry, rr], i) => {
+        const id = "#it" + (i + 1), [sx, sy, sr] = slots[i];
+        tl.set(id, { zIndex: 30 }, T.burst);
+        tl.fromTo(id, { x: sx, y: sy, scale: 1, rotation: sr }, { x: rx, y: ry, scale: 1.95, rotation: rr, duration: 0.7, ease: "back.out(1.4)", immediateRender: false }, T.burst + 0.06 + i * 0.05);
+        tl.fromTo(id, { y: ry, rotation: rr }, { y: ry - 18, rotation: rr + (i % 2 ? 4 : -4), duration: 1.3 + i * 0.07, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, T.burst + 0.85 + i * 0.05);
+      });
+      hlIn("#h3", T.burst + 0.15);
+
+      // ---- land on the brand
+      tl.to(["#floor", "#flaps"], { opacity: 0, scale: 0.4, duration: 0.4, ease: "power3.in" }, T.logo - 0.35);
+      tl.fromTo("#logo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.7)" }, T.logo);
+      tl.fromTo("#tg1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, T.logo + 0.5);
+      tl.fromTo("#tg2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, T.logo + 1.0);
+      tl.fromTo("#cta", { opacity: 0, y: 40, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, T.cta);
+      tl.fromTo("#mail", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T.cta + 0.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

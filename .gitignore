@@ -11,3 +11,4 @@ videos/*/renders/*
 videos/*/capture/
 !videos/*/renders/seacof-film.mp4
 !videos/*/renders/seacof-ad.mp4
+!videos/*/renders/seacof-vertical.mp4
