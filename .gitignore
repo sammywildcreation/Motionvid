@@ -5,3 +5,7 @@ renders/*
 node_modules/
 .DS_Store
 !renders/promo-v2.mp4
+!videos/
+videos/*/renders/*
+!videos/*/renders/seacof-promo.mp4
+videos/*/capture/
