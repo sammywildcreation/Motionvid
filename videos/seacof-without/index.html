@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>SEACOF PACKAGING — Without packaging</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/timing.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+      :root { --navy: #0b2550; --teal: #087c74; --yellow: #f7c744; --cream: #f4f1ea; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--navy); font-family: "DM Sans", sans-serif; color: #fff; }
+      #scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .hd { font-family: "Archivo", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.96; }
+      .shot { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+      .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+      .shade { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to bottom, rgba(5, 14, 34, 0.72) 0%, rgba(5, 14, 34, 0) 26%, rgba(5, 14, 34, 0) 58%, rgba(5, 14, 34, 0.9) 100%); }
+      #strip { position: absolute; left: 0; top: 0; width: 1080px; height: 5760px; opacity: 0; filter: blur(6px) saturate(0.5); }
+      #strip img { display: block; width: 1080px; height: 1920px; }
+      #grey { position: absolute; inset: 0; background: rgba(40, 46, 60, 0.35); mix-blend-mode: saturation; opacity: 0; }
+
+      #open { position: absolute; left: 70px; right: 70px; top: 640px; text-align: center; }
+      #open .a { font-size: 104px; opacity: 0; }
+      #open .b { margin-top: 18px; font-size: 128px; color: var(--yellow); opacity: 0; }
+      #open .b s { text-decoration-thickness: 12px; text-decoration-color: #fff; }
+
+      .tag { position: absolute; left: 0; right: 0; top: 150px; display: flex; justify-content: center; opacity: 0; }
+      .tag span { display: flex; align-items: center; gap: 14px; height: 70px; padding: 0 30px; border-radius: 12px; font-family: "Archivo"; font-weight: 800; font-size: 30px; letter-spacing: 0.12em; }
+      #tag-n span { background: #c02a37; color: #fff; }
+      #tag-y span { background: var(--yellow); color: var(--navy); }
+      .cap { position: absolute; left: 60px; right: 60px; bottom: 250px; font-size: 132px; opacity: 0; }
+      .cap small { display: block; margin-top: 16px; font-family: "DM Sans"; font-weight: 600; font-size: 44px; letter-spacing: 0; text-transform: none; color: var(--yellow); }
+      #q { position: absolute; left: 60px; right: 60px; top: 720px; text-align: center; font-size: 132px; opacity: 0; text-shadow: 0 8px 40px rgba(0, 0, 0, 0.6); }
+      #q em { font-style: normal; color: var(--yellow); }
+
+      .rw { position: absolute; left: 0; width: 1080px; height: 26px; background: rgba(255, 255, 255, 0.55); opacity: 0; }
+      #rwi { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font-size: 170px; opacity: 0; }
+      #slate { position: absolute; left: 140px; top: 640px; width: 800px; height: 560px; border-radius: 28px; background: #101623; border: 6px solid #fff; opacity: 0; overflow: hidden; }
+      #slate .bar { height: 120px; background: repeating-linear-gradient(115deg, #fff 0 70px, #101623 70px 140px); }
+      #slate .t { padding: 44px 50px 0; font-size: 150px; color: var(--yellow); }
+      #slate .s { padding: 10px 50px; font-family: "DM Sans"; font-weight: 600; font-size: 44px; color: #fff; }
+
+      #r-head { position: absolute; left: 30px; right: 30px; top: 210px; text-align: center; font-size: 88px; white-space: nowrap; }
+      #r-head div { opacity: 0; }
+      #r-head .y { color: var(--yellow); }
+      #chips { position: absolute; left: 60px; right: 60px; top: 190px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+      #chips span { display: flex; align-items: center; height: 96px; padding: 0 40px; border-radius: 999px; background: #fff; color: var(--navy); font-family: "Archivo"; font-weight: 800; font-size: 46px; opacity: 0; }
+      #plain { position: absolute; left: 30px; right: 30px; top: 450px; text-align: center; font-size: 52px; white-space: nowrap; color: var(--yellow); opacity: 0; }
+
+      #end { position: absolute; inset: 0; background: var(--cream); color: var(--navy); opacity: 0; }
+      #e-logo { position: absolute; left: 210px; top: 600px; width: 660px; height: 182px; }
+      #e-tag { position: absolute; left: 0; right: 0; top: 880px; text-align: center; font-size: 68px; white-space: nowrap; }
+      #e-tag div { opacity: 0; }
+      #e-tag .t { color: var(--teal); }
+      #e-sub { position: absolute; left: 90px; right: 90px; top: 1100px; text-align: center; font-size: 44px; font-weight: 500; line-height: 1.3; color: rgba(11, 37, 80, 0.8); opacity: 0; }
+      #e-cta { position: absolute; left: 0; right: 0; top: 1330px; display: flex; justify-content: center; gap: 16px; opacity: 0; }
+      #e-cta div { display: flex; align-items: center; height: 96px; padding: 0 42px; border-radius: 999px; font-family: "Archivo"; font-weight: 800; font-size: 36px; }
+      #e-cta .p { background: var(--yellow); color: var(--navy); }
+      #e-cta .s { background: var(--navy); color: #fff; }
+      #e-mail { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; font-size: 28px; font-weight: 500; color: rgba(11, 37, 80, 0.65); opacity: 0; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="35" data-fps="30" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="35" data-track-index="20" data-volume="1"></audio>
+      <section id="scene" class="clip" data-start="0" data-duration="35" data-track-index="0">
+        <div class="shot" id="n1"><img src="assets/img/n-coffee.jpg" alt="Coffee poured into bare hands" /></div>
+        <div class="shot" id="n2"><img src="assets/img/n-burger.jpg" alt="A bare burger handed over at the door" /></div>
+        <div class="shot" id="n3"><img src="assets/img/n-tee.jpg" alt="A T-shirt posted with a stamp stuck on it" /></div>
+        <div class="shot" id="y1"><img src="assets/img/y-coffee.jpg" alt="Coffee handed over in a kraft cup" /></div>
+        <div class="shot" id="y2"><img src="assets/img/y-burger.jpg" alt="Takeaway handed over in a kraft bag" /></div>
+        <div class="shot" id="y3"><img src="assets/img/y-tee.jpg" alt="A neat mailing bag on the doormat" /></div>
+        <div class="shot" id="rg"><img src="assets/img/range.jpg" alt="A range of packaging supplies" /><div style="position: absolute; left: 0; top: 0; width: 1080px; height: 640px; background: linear-gradient(to bottom, #0b2550 0%, #0b2550 48%, rgba(11, 37, 80, 0) 100%)"></div></div>
+        <div id="strip"><img src="assets/img/n-coffee.jpg" alt="" /><img src="assets/img/n-burger.jpg" alt="" /><img src="assets/img/n-tee.jpg" alt="" /></div>
+        <div id="grey"></div>
+        <div class="shade" id="shade"></div>
+
+        <div id="open" class="hd"><div class="a">Imagine your business</div><div class="b">without packaging.</div></div>
+
+        <div class="tag" id="tag-n"><span>✕ WITHOUT PACKAGING</span></div>
+        <div class="tag" id="tag-y"><span>✓ WITH SEACOF</span></div>
+        <div class="cap hd" id="c1">Coffee,<br />to go.</div>
+        <div class="cap hd" id="c2">Dinner,<br />delivered.</div>
+        <div class="cap hd" id="c3">Orders,<br />in the post.</div>
+        <div class="cap hd" id="d1">Coffee,<br />to go.<small>Cups &amp; lids</small></div>
+        <div class="cap hd" id="d2">Dinner,<br />delivered.<small>Takeaway boxes &amp; bags</small></div>
+        <div class="cap hd" id="d3">Orders,<br />in the post.<small>Mailing bags &amp; boxes</small></div>
+        <div id="q" class="hd">Doesn’t really work, <em>does it?</em></div>
+
+        <div class="rw" id="rw1" style="top: 380px"></div><div class="rw" id="rw2" style="top: 1010px"></div><div class="rw" id="rw3" style="top: 1490px"></div>
+        <div id="rwi" class="hd">◀◀</div>
+        <div id="slate"><div class="bar"></div><div class="t hd">Take two</div><div class="s">This time, with packaging.</div></div>
+
+        <div id="r-head" class="hd"><div id="rh1">Nothing you sell</div><div id="rh2" class="y">leaves without it.</div></div>
+        <div id="chips"><span>Cups</span><span>Boxes</span><span>Bags</span><span>Mailers</span><span>Tape</span><span>Wrap</span></div>
+        <div id="plain" class="hd">Plain, or printed with your logo.</div>
+
+        <div id="end">
+          <img id="e-logo" src="assets/logo.svg" alt="SEACOF PACKAGING" />
+          <div id="e-tag" class="hd"><div id="et1">Packaging everything.</div><div id="et2" class="t">Delivering possibilities.</div></div>
+          <div id="e-sub">The packaging supplier behind cafés, kitchens, shops and online sellers.</div>
+          <div id="e-cta"><div class="p">Shop now</div><div class="s">Request a bulk quote</div></div>
+          <div id="e-mail">info@seacofpackaging.co.uk · @seacofpackaging</div>
+        </div>
+        <div id="flash"></div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const flash = (t, a = 0.6) => tl.fromTo("#flash", { opacity: a }, { opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, t);
+      const show = (id, a, z, from, to) => {
+        tl.set(id, { opacity: 1 }, a);
+        tl.fromTo(id + " img", { scale: from }, { scale: to, duration: z - a, ease: "none", immediateRender: false }, a);
+        tl.set(id, { opacity: 0 }, z);
+      };
+      const slam = (id, t) => tl.fromTo(id, { opacity: 0, y: 70, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "expo.out" }, t);
+      const hide = (id, t) => tl.set(id, { opacity: 0 }, t);
+      const shake = (id, t) => tl.fromTo(id, { x: 0 }, { keyframes: [{ x: -14, duration: 0.04 }, { x: 11, duration: 0.05 }, { x: -6, duration: 0.05 }, { x: 0, duration: 0.06 }], immediateRender: false }, t);
+
+      // opening line
+      tl.fromTo("#open .a", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.4);
+      tl.fromTo("#open .b", { opacity: 0, y: 50, scale: 1.15 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out" }, 1.45);
+      tl.to("#open", { opacity: 0, scale: 1.3, duration: 0.25, ease: "power2.in" }, T.n[0] - 0.25);
+
+      // act one: without packaging
+      const N = T.n, Fz = T.freeze, Rw = T.rewind;
+      tl.set(["#shade", "#grey"], { opacity: 1 }, N[0]);
+      show("#n1", N[0], N[1], 1.18, 1.04); show("#n2", N[1], N[2], 1.04, 1.18); show("#n3", N[2], Rw, 1.16, 1.06);
+      tl.fromTo("#tag-n", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, N[0] + 0.1);
+      [["#c1", N[0], N[1]], ["#c2", N[1], N[2]], ["#c3", N[2], Fz]].forEach(([c, a, z]) => { slam(c, a + 0.25); shake("#" + c.replace("#c", "n"), a + 0.05); hide(c, z); flash(a, 0.4); });
+      slam("#q", Fz + 0.15);
+      tl.fromTo("#n3 img", { filter: "blur(0px)" }, { filter: "blur(10px)", duration: 0.4, immediateRender: false }, Fz);
+      hide("#q", Rw); hide("#tag-n", Rw);
+
+      // rewind
+      tl.set(["#n3"], { opacity: 0 }, Rw);
+      tl.set("#strip", { opacity: 1 }, Rw);
+      tl.fromTo("#strip", { y: -3840 }, { y: 0, duration: T.slate - Rw, ease: "power1.in" }, Rw);
+      tl.set("#strip", { opacity: 0 }, T.slate);
+      tl.set([".rw", "#rwi"], { opacity: 1 }, Rw);
+      ["#rw1", "#rw2", "#rw3"].forEach((r, i) => tl.fromTo(r, { y: 0 }, { y: i % 2 ? -260 : 300, duration: T.slate - Rw, ease: "none" }, Rw));
+      tl.fromTo("#rwi", { scale: 1 }, { scale: 1.15, duration: 0.12, yoyo: true, repeat: 9 }, Rw);
+      tl.set([".rw", "#rwi", "#shade", "#grey"], { opacity: 0 }, T.slate);
+      tl.fromTo("#slate", { opacity: 0, scale: 0.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: -3, duration: 0.35, ease: "back.out(1.8)" }, T.slate);
+      tl.fromTo("#slate .bar", { rotation: -14, transformOrigin: "0% 100%" }, { rotation: 0, duration: 0.12, ease: "power3.in" }, T.slate + 0.35);
+      tl.to("#slate", { opacity: 0, scale: 1.4, duration: 0.2, ease: "power2.in" }, T.y[0] - 0.2);
+
+      // act two: with Seacof
+      const Y = T.y, Rg = T.range;
+      tl.set("#shade", { opacity: 1 }, Y[0]);
+      flash(Y[0], 0.8);
+      show("#y1", Y[0], Y[1], 1.16, 1.03); show("#y2", Y[1], Y[2], 1.03, 1.16); show("#y3", Y[2], Rg, 1.15, 1.04);
+      tl.fromTo("#tag-y", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, Y[0] + 0.1);
+      [["#d1", Y[0], Y[1]], ["#d2", Y[1], Y[2]], ["#d3", Y[2], Rg]].forEach(([c, a, z], i) => { slam(c, a + 0.2); hide(c, z); if (i) flash(a, 0.3); });
+      hide("#tag-y", Rg);
+
+      // the range
+      flash(Rg, 0.5);
+      tl.set("#shade", { opacity: 0 }, Rg);
+      tl.set("#rg", { opacity: 1 }, Rg);
+      tl.fromTo("#rg img", { scale: 1.16, y: 250, transformOrigin: "50% 100%" }, { scale: 1.03, y: 250, duration: T.end - Rg, ease: "power1.out" }, Rg);
+      slam("#rh1", T.vo[9][1]); slam("#rh2", T.vo[9][1] + 0.85);
+      tl.to("#r-head", { opacity: 0, y: -50, duration: 0.25, ease: "power2.in" }, T.chips[0] - 0.3);
+      T.chips.forEach((c, i) => tl.fromTo(`#chips span:nth-child(${i + 1})`, { opacity: 0, y: 40, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)" }, c));
+      slam("#plain", T.plain);
+
+      // end card
+      tl.fromTo("#end", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, T.end - 0.1);
+      tl.fromTo("#e-logo", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.7)" }, T.end + 0.1);
+      slam("#et1", T.vo[11][1] + 1.25); slam("#et2", T.vo[11][1] + 2.4);
+      tl.fromTo("#e-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, T.cta - 0.4);
+      tl.fromTo("#e-cta", { opacity: 0, y: 40, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, T.cta);
+      tl.fromTo("#e-mail", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T.cta + 0.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
