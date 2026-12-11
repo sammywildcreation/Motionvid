@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>KDP Book + Template Pack — TikTok ad</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/timing.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-ext-900-normal.woff2") format("woff2"); font-weight: 900; unicode-range: U+20A6; }
+      :root { --navy: #0a1633; --ink: #07102a; --yellow: #ffd400; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); font-family: "Archivo", sans-serif; font-weight: 900; color: #fff; }
+      .abs { position: absolute; }
+      #bg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+      .blob { position: absolute; width: 1400px; height: 1400px; }
+      #ba { left: -500px; top: -300px; opacity: 0.55; }
+      #bb { left: 200px; top: 900px; opacity: 0.32; }
+      #bc { left: 500px; top: 200px; width: 900px; height: 900px; opacity: 0.12; }
+      #streak { position: absolute; left: 0; top: -200px; width: 420px; height: 2400px; background: linear-gradient(90deg, rgba(255, 212, 0, 0), rgba(255, 212, 0, 0.9) 45%, #fff 50%, rgba(255, 212, 0, 0.9) 55%, rgba(255, 212, 0, 0)); opacity: 0; }
+
+      .scene { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+      .in, .drift { position: absolute; inset: 0; }
+      .in { opacity: 0; }
+      .pill { position: absolute; left: 0; right: 0; top: 236px; display: flex; justify-content: center; }
+      .pill span { display: block; padding: 16px 34px 14px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 44px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); }
+      .paper { position: absolute; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.3); }
+      .paper img { display: block; width: 100%; height: 100%; }
+      .ring { position: absolute; border: 7px solid var(--yellow); border-radius: 14px; box-shadow: 0 0 0 5px rgba(10, 22, 51, 0.85), 0 0 34px rgba(255, 212, 0, 0.8); opacity: 0; }
+      .chip { position: absolute; padding: 16px 30px 13px; border-radius: 18px; background: var(--yellow); color: var(--ink); font-size: 46px; white-space: nowrap; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); opacity: 0; }
+
+      /* 1 hook */
+      .k { position: absolute; left: 90px; width: 900px; white-space: nowrap; text-align: center; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.02em; }
+      .k span { display: inline-block; opacity: 0; margin: 0 0.15em; }
+      .k .y { color: var(--yellow); }
+      #k1 { top: 420px; }
+      #k2 { top: 470px; }
+      #qm { position: absolute; left: 700px; top: 980px; font-size: 520px; line-height: 1; color: rgba(255, 212, 0, 0.16); opacity: 0; }
+
+      /* pack shot */
+      #pack { position: absolute; inset: 0; opacity: 0; }
+      #pk { position: absolute; inset: 0; transform-origin: 540px 675px; }
+      #pk-shadow { position: absolute; left: 150px; top: 985px; width: 780px; height: 120px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)); opacity: 0; }
+      .tpl { position: absolute; left: 340px; top: 392px; width: 400px; height: 566px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); opacity: 0; }
+      .tpl img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+      .tpl b { position: absolute; left: 18px; top: 18px; padding: 8px 14px 6px; border-radius: 8px; font-size: 26px; color: #fff; letter-spacing: 0.04em; }
+      .tpl .dx { background: #2b62d9; }
+      .tpl .xl { background: #1c9a57; left: auto; right: 18px; }
+      #t2 img { width: 983px; height: 400px; margin-top: 70px; object-fit: fill; }
+      #cover { position: absolute; left: 310px; top: 330px; width: 460px; height: 690px; border-radius: 10px; overflow: hidden; box-shadow: 0 50px 100px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35); opacity: 0; }
+      #cover img { display: block; width: 100%; height: 100%; }
+      #cover i { position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 65%); opacity: 0; }
+
+      /* 3 guide */
+      #g-win { position: absolute; left: 60px; top: 320px; width: 960px; height: 1010px; overflow: hidden; border-radius: 30px; }
+      #g-zoom { position: absolute; inset: 0; transform-origin: 480px 200px; }
+      .gp { left: 180px; top: 55px; width: 600px; height: 900px; opacity: 0; }
+      #g-ring { left: 9%; top: 20.6%; width: 82%; height: 12.6%; border-width: 5px; }
+
+      /* 4 manuscript */
+      .mp { width: 520px; height: 781px; opacity: 0; }
+      #m1 { left: 70px; top: 480px; }
+      #m6 { left: 490px; top: 480px; }
+      #m5 { left: 250px; top: 400px; width: 580px; height: 872px; }
+      .dim { position: absolute; background: var(--yellow); opacity: 0; }
+      #dim-w { left: 250px; top: 366px; width: 580px; height: 8px; transform-origin: 0 50%; }
+      #dim-h { left: 212px; top: 400px; width: 8px; height: 872px; transform-origin: 50% 0; }
+      .dl { position: absolute; padding: 8px 20px 5px; border-radius: 12px; background: var(--yellow); color: var(--ink); font-size: 44px; opacity: 0; white-space: nowrap; }
+      #dl-w { left: 478px; top: 338px; }
+      #dl-h { left: 150px; top: 800px; }
+
+      /* 5 workbook */
+      #w-tilt { position: absolute; inset: 0; transform-origin: 540px 760px; }
+      #w-win { position: absolute; left: 60px; top: 350px; width: 960px; height: 830px; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); }
+      #w-bar { position: absolute; left: 0; top: 0; width: 960px; height: 64px; background: #1c9a57; z-index: 2; font-size: 30px; line-height: 68px; padding-left: 28px; letter-spacing: 0.02em; }
+      #w-img { position: absolute; left: 0; top: 0; width: 1770px; height: 720px; transform-origin: 0 0; }
+      #w-img img { display: block; width: 1770px; height: 720px; }
+      #w-r1 { left: 1610px; top: 456px; width: 150px; height: 100px; border-width: 5px; }
+      #w-r2 { left: 6px; top: 580px; width: 1534px; height: 46px; border-width: 5px; }
+      #w-c1 { left: 250px; top: 1120px; }
+      #w-c2 { left: 235px; top: 1120px; }
+
+      /* 6 checklist */
+      #c-win { position: absolute; left: 60px; top: 340px; width: 960px; height: 980px; overflow: hidden; border-radius: 26px; background: #fff; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); }
+      #c-img { position: absolute; left: 0; top: 0; width: 1700px; height: 2200px; transform-origin: 0 0; }
+      #c-img img { display: block; width: 1700px; height: 2200px; }
+      .tick { position: absolute; left: 176px; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 4px var(--ink), 0 6px 14px rgba(0, 0, 0, 0.4); opacity: 0; }
+      .tick svg { display: block; width: 46px; height: 46px; }
+
+      /* 7 contents */
+      #t-card { position: absolute; left: 60px; top: 340px; width: 960px; height: 950px; border-radius: 26px; background: #fff; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); transform-origin: 480px 200px; }
+      #t-img { position: absolute; left: 10px; top: 14px; width: 940px; height: 914px; }
+      #t-img img { display: block; width: 940px; height: 914px; }
+      #t-mark { position: absolute; left: 34px; top: 712px; width: 880px; height: 58px; border-radius: 10px; background: var(--yellow); mix-blend-mode: multiply; transform-origin: 0 50%; opacity: 0; }
+      #t-chip { left: 560px; top: 1140px; }
+
+      /* 8 price / 9 cta */
+      #price { position: absolute; left: 0; top: 850px; width: 1080px; text-align: center; opacity: 0; transform-origin: 540px 190px; }
+      #p-small { font-size: 54px; letter-spacing: 0.03em; text-transform: uppercase; opacity: 0; }
+      #p-tag { display: inline-block; margin-top: 22px; padding: 26px 56px 6px; border-radius: 30px; background: var(--yellow); color: var(--ink); font-size: 210px; line-height: 1; letter-spacing: -0.02em; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5); opacity: 0; }
+      #cta { position: absolute; left: 0; top: 1105px; width: 1080px; text-align: center; opacity: 0; }
+      #cta-t { font-size: 82px; text-transform: uppercase; letter-spacing: -0.01em; }
+      #cta-t em { font-style: normal; color: var(--yellow); }
+      #arrow { display: block; margin: 14px auto 0; width: 150px; height: 170px; }
+
+      /* captions */
+      #caps { position: absolute; left: 90px; top: 1350px; width: 800px; height: 200px; }
+      .cg { position: absolute; left: 0; bottom: 0; width: 800px; text-align: center; font-size: 68px; line-height: 1.12; opacity: 0; text-shadow: 0 4px 0 #050b1f, 0 0 18px rgba(5, 11, 31, 0.95), 0 0 40px rgba(5, 11, 31, 0.9); }
+      .cg span { display: inline-block; margin: 0 0.17em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37.2" data-fps="30" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="37.2" data-track-index="20" data-volume="1"></audio>
+
+      <img id="bg" src="assets/img/bg.png" alt="" />
+      <img class="blob" id="ba" src="assets/img/blob-a.png" alt="" />
+      <img class="blob" id="bb" src="assets/img/blob-b.png" alt="" />
+      <img class="blob" id="bc" src="assets/img/blob-c.png" alt="" />
+
+      <!-- 1 hook -->
+      <div class="clip scene" id="s1" data-start="0" data-duration="3.92" data-track-index="1">
+        <div class="in" id="s1in">
+          <div id="qm">?</div>
+          <div class="k" id="k1">
+            <div style="font-size: 106px"><span>Want</span><span>to</span></div>
+            <div style="font-size: 172px"><span class="y">publish</span></div>
+            <div style="font-size: 172px"><span>a</span><span>book</span></div>
+            <div style="font-size: 108px; margin-top: 14px"><span>on</span><span>Amazon</span></div>
+          </div>
+          <div class="k" id="k2">
+            <div style="font-size: 100px"><span>but</span><span>don't</span></div>
+            <div style="font-size: 100px"><span>know</span><span>where</span></div>
+            <div style="font-size: 132px; margin-top: 10px"><span class="y">to</span><span class="y">start?</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- pack shot (scenes 2, 8, 9) -->
+      <div id="pack">
+        <div id="pk">
+          <div id="pk-shadow"></div>
+          <div class="tpl" id="t3"><img src="assets/img/check.jpg" alt="" /><b class="dx" data-layout-ignore>DOCX</b></div>
+          <div class="tpl" id="t1"><img src="assets/img/m5.jpg" alt="" /><b class="dx" data-layout-ignore>DOCX</b></div>
+          <div class="tpl" id="t2"><img src="assets/img/tb.jpg" alt="" /><b class="xl" data-layout-ignore>XLSX</b></div>
+          <div id="cover"><img src="assets/img/cover.jpg" alt="" /><i id="shine"></i></div>
+        </div>
+      </div>
+
+      <!-- 3 guide -->
+      <div class="clip scene" id="s3" data-start="6.8" data-duration="4.48" data-track-index="2">
+        <div class="in" id="s3in">
+          <div class="pill"><span>Step-by-step guide</span></div>
+          <div id="g-win">
+            <div id="g-zoom">
+              <div class="paper gp" id="g50"><img src="assets/img/g50.jpg" alt="" /></div>
+              <div class="paper gp" id="g52"><img src="assets/img/g52.jpg" alt="" /></div>
+              <div class="paper gp" id="g56"><img src="assets/img/g56.jpg" alt="" /></div>
+              <div class="paper gp" id="g49"><img src="assets/img/g49hi.jpg" alt="" /><div class="ring" id="g-ring"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 manuscript template -->
+      <div class="clip scene" id="s4" data-start="11.28" data-duration="3.62" data-track-index="1">
+        <div class="in" id="s4in">
+          <div class="pill"><span>6 x 9 Word template</span></div>
+          <div class="drift" id="s4d">
+            <div class="paper mp" id="m1"><img src="assets/img/m1.jpg" alt="" /></div>
+            <div class="paper mp" id="m6"><img src="assets/img/m6.jpg" alt="" /></div>
+            <div class="paper mp" id="m5"><img src="assets/img/m5.jpg" alt="" /></div>
+            <div class="dim" id="dim-w"></div>
+            <div class="dim" id="dim-h"></div>
+            <div class="dl" id="dl-w">6 in</div>
+            <div class="dl" id="dl-h">9 in</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 research workbook -->
+      <div class="clip scene" id="s5" data-start="14.9" data-duration="6.5" data-track-index="2">
+        <div class="in" id="s5in">
+          <div class="pill"><span>Research workbook</span></div>
+          <div id="w-tilt">
+            <div id="w-win">
+              <div id="w-img">
+                <img src="assets/img/tb.jpg" alt="" />
+                <div class="ring" id="w-r1"></div>
+                <div class="ring" id="w-r2"></div>
+              </div>
+              <div id="w-bar">Title Builder</div>
+            </div>
+          </div>
+          <div class="chip" id="w-c1">Counts your characters</div>
+          <div class="chip" id="w-c2">Flags words not allowed</div>
+        </div>
+      </div>
+
+      <!-- 6 launch checklist -->
+      <div class="clip scene" id="s6" data-start="21.4" data-duration="3.28" data-track-index="1">
+        <div class="in" id="s6in">
+          <div class="pill"><span>Launch checklist</span></div>
+          <div id="c-win">
+            <div id="c-img">
+              <img src="assets/img/check.jpg" alt="" />
+              <div class="tick" id="tk1" style="top: 247px"><svg viewBox="0 0 56 56"><path d="M15 29l9 9 17-19" fill="none" stroke="#07102a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+              <div class="tick" id="tk2" style="top: 298px"><svg viewBox="0 0 56 56"><path d="M15 29l9 9 17-19" fill="none" stroke="#07102a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+              <div class="tick" id="tk3" style="top: 349px"><svg viewBox="0 0 56 56"><path d="M15 29l9 9 17-19" fill="none" stroke="#07102a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 chapter list -->
+      <div class="clip scene" id="s7" data-start="24.68" data-duration="4.84" data-track-index="2">
+        <div class="in" id="s7in">
+          <div class="pill"><span>Made for beginners</span></div>
+          <div id="t-card">
+            <div id="t-img"><img src="assets/img/toc.jpg" alt="" /><div id="t-mark"></div></div>
+          </div>
+          <div class="chip" id="t-chip">Chapter 10</div>
+        </div>
+      </div>
+
+      <!-- 8 price, 9 CTA -->
+      <div id="price">
+        <div id="p-small">Book + 3 templates</div>
+        <div id="p-tag">₦4,500</div>
+      </div>
+      <div id="cta">
+        <div id="cta-t">Tap <em>Learn more</em></div>
+        <svg id="arrow" viewBox="0 0 150 170"><path d="M75 12v120M22 88l53 60 53-60" fill="none" stroke="#ffd400" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </div>
+
+      <div id="streak"></div>
+      <div id="caps"></div>
+    </div>
+
+    <script>
+      (function () {
+        var T = window.T, SC = T.sc, W = T.words, D = T.dur;
+        var tl = gsap.timeline({ paused: true });
+        var $ = function (s) { return document.querySelector(s); };
+        var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+        function wt(word, nth) { var n = 0; for (var i = 0; i < W.length; i++) if (W[i].w.toLowerCase().replace(/[^a-z0-9]/g, "") === word && n++ === (nth || 0)) return W[i].s; return 0; }
+
+        // background: slow-moving gradient
+        tl.fromTo("#ba", { x: 0, y: 0, scale: 1 }, { x: 420, y: 520, scale: 1.25, duration: D, ease: "sine.inOut" }, 0);
+        tl.fromTo("#bb", { x: 0, y: 0 }, { x: -520, y: -620, duration: D, ease: "sine.inOut" }, 0);
+        tl.fromTo("#bc", { x: 0, y: 0, scale: 1 }, { x: -640, y: 760, scale: 1.5, duration: D, ease: "sine.inOut" }, 0);
+
+        // cut helpers
+        function cut(t) { tl.fromTo("#streak", { x: -700, skewX: -18, opacity: 0.85 }, { x: 1400, opacity: 0.85, duration: 0.3, ease: "power2.in", immediateRender: false }, t - 0.17); tl.set("#streak", { opacity: 0 }, t + 0.14); }
+        function enter(sel, t, from) { tl.fromTo(sel, Object.assign({ opacity: 0, y: 170, scale: 0.84, rotation: -3 }, from || {}), { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.36, ease: "back.out(1.5)" }, t); }
+        function leave(sel, t) { tl.to(sel, { opacity: 0, x: -280, rotation: -4, scale: 0.92, duration: 0.15, ease: "power2.in" }, t - 0.15); }
+        for (var i = 1; i < SC.length; i++) cut(SC[i]);
+
+        // ---- 1 hook: words pop with the voice
+        tl.set("#s1in", { opacity: 1 }, 0);
+        var kw = $$("#k1 span").concat($$("#k2 span"));
+        kw.forEach(function (el, i) {
+          tl.fromTo(el, { opacity: 0, scale: 0.3, y: 60, rotation: i % 2 ? 7 : -7 }, { opacity: 1, scale: 1, y: 0, rotation: 0, duration: 0.2, ease: "back.out(2.6)" }, Math.max(0.05, W[i].s - 0.12));
+        });
+        tl.fromTo("#k1", { scale: 1 }, { scale: 1.07, duration: 2.2, ease: "none" }, 0.1);
+        var tBut = W[7].s - 0.16;
+        tl.to("#k1", { y: -900, rotation: -6, opacity: 0, duration: 0.2, ease: "power2.in" }, tBut - 0.06);
+        tl.fromTo("#k2", { scale: 1 }, { scale: 1.08, duration: 1.7, ease: "none" }, tBut);
+        tl.fromTo("#qm", { opacity: 0, scale: 0.4, rotation: -30 }, { opacity: 1, scale: 1, rotation: 12, duration: 0.5, ease: "back.out(1.4)" }, W[12].s - 0.1);
+        leave("#s1in", SC[1]);
+
+        // ---- 2 pack shot
+        var t2 = SC[1], tFan = wt("in", 0) - 0.12;
+        tl.set("#pack", { opacity: 1 }, t2 - 0.02);
+        tl.set("#pk", { y: 60, scale: 0.92, transformPerspective: 1800 }, 0);
+        tl.fromTo("#cover", { opacity: 1, y: 1500, rotation: 26, rotationY: -50, scale: 0.7 }, { y: 0, rotation: 0, rotationY: 0, scale: 1, duration: 0.55, ease: "back.out(1.25)" }, t2);
+        tl.set("#cover", { opacity: 1 }, t2);
+        tl.fromTo("#shine", { opacity: 1, x: -500 }, { x: 500, duration: 0.6, ease: "power1.inOut" }, t2 + 0.45);
+        tl.set("#shine", { opacity: 0 }, t2 + 1.06);
+        tl.fromTo("#pk-shadow", { opacity: 0, scaleX: 0.3 }, { opacity: 1, scaleX: 0.62, duration: 0.4, ease: "power2.out" }, t2 + 0.25);
+        tl.set(".tpl", { opacity: 1, scale: 0.8 }, tFan);
+        tl.to("#t1", { x: -265, y: 20, rotation: -13, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, tFan);
+        tl.to("#t2", { x: 265, y: 20, rotation: 13, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, tFan + 0.08);
+        tl.to("#t3", { x: 0, y: -215, rotation: 3, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, tFan + 0.16);
+        tl.to("#pk-shadow", { scaleX: 1, duration: 0.5, ease: "power2.out" }, tFan);
+        tl.fromTo("#pk", { rotationY: -9, rotationX: 4 }, { rotationY: 9, rotationX: -2, duration: SC[2] - t2, ease: "sine.inOut" }, t2);
+        tl.to("#pk", { scale: 1.0, duration: SC[2] - tFan, ease: "none" }, tFan);
+        tl.to("#pack", { opacity: 0, x: -280, duration: 0.15, ease: "power2.in" }, SC[2] - 0.15);
+
+        // ---- 3 guide: quick flips through real KDP screens, then zoom
+        var t3 = SC[2];
+        enter("#s3in", t3);
+        tl.set("#g-zoom", { transformPerspective: 1700 }, 0);
+        var gp = ["#g50", "#g52", "#g56", "#g49"], gs = 0.72;
+        gp.forEach(function (id, i) {
+          var t = t3 + 0.05 + i * gs;
+          tl.fromTo(id, { opacity: 0, x: 420, rotationY: -80, rotation: 6 }, { opacity: 1, x: 0, rotationY: 0, rotation: 0, duration: 0.36, ease: "power3.out" }, t);
+          for (var j = 0; j < i; j++) tl.to(gp[j], { x: -46 * (i - j), y: 16 * (i - j), rotation: -4 * (i - j), scale: 1 - 0.04 * (i - j), duration: 0.36, ease: "power3.out" }, t);
+        });
+        tl.fromTo("#g-zoom", { scale: 0.97 }, { scale: 1.03, duration: 3.0, ease: "none" }, t3);
+        var tz = wt("every", 0) - 0.25;
+        tl.to(["#g50", "#g52", "#g56"], { opacity: 0, duration: 0.2 }, tz);
+        tl.to("#g-zoom", { scale: 1.8, y: 90, duration: 0.55, ease: "power3.inOut" }, tz);
+        tl.fromTo("#g-ring", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, tz + 0.5);
+        tl.to("#g-zoom", { scale: 1.88, duration: SC[3] - tz - 0.55, ease: "none" }, tz + 0.55);
+        leave("#s3in", SC[3]);
+
+        // ---- 4 manuscript template pages slide in
+        var t4 = SC[3];
+        enter("#s4in", t4, { y: 0, x: 200, rotation: 2 });
+        tl.fromTo("#m1", { opacity: 1, x: 1100, rotation: 14 }, { x: 0, rotation: -8, duration: 0.42, ease: "power3.out" }, t4 + 0.05);
+        tl.fromTo("#m6", { opacity: 1, x: 1100, rotation: 20 }, { x: 0, rotation: 8, duration: 0.42, ease: "power3.out" }, t4 + 0.3);
+        tl.fromTo("#m5", { opacity: 1, x: 1100, rotation: 10 }, { x: 0, rotation: 0, duration: 0.45, ease: "back.out(1.2)" }, t4 + 0.6);
+        tl.fromTo("#s4d", { scale: 0.96, y: 40 }, { scale: 1.02, y: 22, duration: SC[4] - t4, ease: "none" }, t4);
+        var td = wt("right", 0) - 0.45;
+        tl.fromTo("#dim-w", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, td);
+        tl.fromTo("#dim-h", { opacity: 1, scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power3.out" }, td + 0.12);
+        tl.fromTo("#dl-w", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.4)" }, td + 0.2);
+        tl.fromTo("#dl-h", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.4)" }, td + 0.32);
+        leave("#s4in", SC[4]);
+
+        // ---- 5 workbook: Title Builder tab, zoom to the counter, then the banned-word check
+        var t5 = SC[4];
+        enter("#s5in", t5);
+        tl.set("#w-tilt", { transformPerspective: 1600 }, 0);
+        tl.fromTo("#w-tilt", { rotationX: 22, rotationY: -10 }, { rotationX: 0, rotationY: 0, duration: 1.2, ease: "power2.out" }, t5);
+        tl.fromTo("#w-img", { x: 10, y: 110, scale: 0.95 }, { x: -170, y: 90, scale: 1.0, duration: 1.4, ease: "none" }, t5);
+        var tb = wt("counts", 0) - 0.3;
+        tl.to("#w-img", { x: -1930, y: -260, scale: 1.55, duration: 0.6, ease: "power3.inOut" }, tb);
+        tl.fromTo("#w-r1", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, tb + 0.6);
+        tl.fromTo("#w-c1", { opacity: 0, y: 60, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(2)" }, tb + 0.7);
+        tl.to("#w-img", { x: -2010, y: -300, scale: 1.62, duration: 1.4, ease: "none" }, tb + 0.6);
+        var tc = wt("flags", 0) - 0.3;
+        tl.to("#w-c1", { opacity: 0, y: -40, duration: 0.15 }, tc);
+        tl.to("#w-img", { x: 30, y: -420, scale: 1.38, duration: 0.6, ease: "power3.inOut" }, tc);
+        tl.fromTo("#w-r2", { opacity: 0, scaleX: 0.6 }, { opacity: 1, scaleX: 1, duration: 0.3, ease: "back.out(1.6)" }, tc + 0.6);
+        tl.fromTo("#w-c2", { opacity: 0, y: 60, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(2)" }, tc + 0.7);
+        tl.to("#w-img", { x: -110, y: -440, scale: 1.42, duration: SC[5] - tc - 0.6, ease: "none" }, tc + 0.6);
+        leave("#s5in", SC[5]);
+
+        // ---- 6 checklist with three ticks
+        var t6 = SC[5];
+        enter("#s6in", t6, { y: -170, rotation: 3 });
+        tl.fromTo("#c-img", { x: 0, y: 0, scale: 0.565 }, { x: -20, y: -10, scale: 0.6, duration: 0.6, ease: "none" }, t6);
+        tl.to("#c-img", { x: -90, y: 70, scale: 1.02, duration: 0.5, ease: "power3.inOut" }, t6 + 0.55);
+        [t6 + 1.15, t6 + 1.75, t6 + 2.35].forEach(function (t, i) {
+          tl.fromTo("#tk" + (i + 1), { opacity: 0, scale: 0, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.26, ease: "back.out(3)" }, t);
+        });
+        tl.to("#c-img", { x: -110, y: 50, scale: 1.08, duration: SC[6] - t6 - 1.05, ease: "none" }, t6 + 1.05);
+        leave("#s6in", SC[6]);
+
+        // ---- 7 chapter list, Nigeria payments chapter highlighted
+        var t7 = SC[6];
+        enter("#s7in", t7);
+        tl.fromTo("#t-img", { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power2.out" }, t7 + 0.1);
+        tl.fromTo("#t-card", { scale: 0.95, rotation: -1.5 }, { scale: 1, rotation: 0, duration: 2.6, ease: "none" }, t7);
+        var tn = wt("getting", 0) - 0.3;
+        tl.to("#t-card", { scale: 1.07, duration: 0.45, ease: "power3.inOut" }, tn);
+        tl.fromTo("#t-mark", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, tn + 0.3);
+        tl.fromTo("#t-chip", { opacity: 0, scale: 0.5, y: 40, rotation: 8 }, { opacity: 1, scale: 1, y: 0, rotation: -4, duration: 0.3, ease: "back.out(2.2)" }, tn + 0.55);
+        tl.to("#t-card", { scale: 1.1, duration: SC[7] - tn - 0.45, ease: "none" }, tn + 0.45);
+        leave("#s7in", SC[7]);
+
+        // ---- 8 pack + price tag
+        var t8 = SC[7], tp = wt("4500", 0) - 0.1;
+        tl.fromTo("#pack", { opacity: 0, x: 0, y: 260, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.5)", immediateRender: false }, t8);
+        tl.set("#pk", { y: -170, scale: 0.76, rotationX: 0 }, t8 - 0.01);
+        tl.fromTo("#pk", { rotationY: 10 }, { rotationY: -10, duration: D - t8, ease: "sine.inOut", immediateRender: false }, t8);
+        tl.fromTo("#t1", { rotation: -13 }, { rotation: -17, x: -290, duration: D - t8, ease: "sine.inOut", immediateRender: false }, t8);
+        tl.fromTo("#t2", { rotation: 13 }, { rotation: 17, x: 290, duration: D - t8, ease: "sine.inOut", immediateRender: false }, t8);
+        tl.set("#price", { opacity: 1 }, t8);
+        tl.fromTo("#p-small", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, t8 + 0.35);
+        tl.fromTo("#p-tag", { opacity: 0, scale: 3, rotation: 14 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.3, ease: "power4.in" }, tp);
+        tl.fromTo("#p-tag", { scale: 1 }, { scale: 1.07, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, tp + 0.3);
+        tl.fromTo("#price", { y: 0 }, { y: 10, duration: 0.07, yoyo: true, repeat: 3, immediateRender: false }, tp + 0.3);
+        tl.to("#p-tag", { rotation: -2, duration: SC[8] - tp - 0.6, ease: "sine.inOut" }, tp + 0.6);
+
+        // ---- 9 CTA
+        var t9 = SC[8];
+        tl.to("#price", { scale: 0.6, y: -95, duration: 0.35, ease: "power3.inOut" }, t9 - 0.05);
+        tl.set("#cta", { opacity: 1 }, t9);
+        tl.fromTo("#cta-t", { opacity: 0, scale: 0.5, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.2)" }, t9 + 0.08);
+        tl.fromTo("#arrow", { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.25, ease: "back.out(2)" }, t9 + 0.3);
+        tl.fromTo("#arrow", { y: 0, scale: 1 }, { y: 34, scale: 1.12, duration: 0.3, yoyo: true, repeat: 7, ease: "sine.inOut", immediateRender: false }, t9 + 0.55);
+        tl.fromTo("#cta-t", { scale: 1 }, { scale: 1.05, duration: 0.6, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, t9 + 0.5);
+
+        // ---- captions: word by word, current word yellow (scene 1 uses the kinetic text instead)
+        var caps = $("#caps"), groups = [], cur = [];
+        W.forEach(function (w, i) {
+          if (w.s < SC[1] - 0.05) return;
+          cur.push(w);
+          var len = cur.map(function (x) { return x.w; }).join(" ").length;
+          var next = W[i + 1];
+          if (/[.?!,]$/.test(w.w) || cur.length >= 3 || !next || len + next.w.length > 17 || next.s - w.e > 0.25) { groups.push(cur); cur = []; }
+        });
+        groups.forEach(function (g, gi) {
+          var el = document.createElement("div"); el.className = "cg";
+          var end = groups[gi + 1] ? groups[gi + 1][0].s : Math.min(D - 0.05, g[g.length - 1].e + 0.5);
+          g.forEach(function (w) {
+            var s = document.createElement("span"); s.textContent = w.w; el.appendChild(s);
+            tl.set(s, { color: "#ffd400", scale: 1.07 }, w.s);
+            tl.set(s, { color: "#ffffff", scale: 1 }, Math.min(w.e, end));
+          });
+          caps.appendChild(el);
+          tl.fromTo(el, { opacity: 0, y: 26, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.1, ease: "back.out(2)" }, g[0].s - 0.03);
+          tl.set(el, { opacity: 0 }, end - 0.03);
+        });
+
+        tl.to({}, { duration: 0.01 }, D - 0.01);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
