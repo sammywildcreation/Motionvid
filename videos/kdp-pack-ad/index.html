@@ -114,8 +114,8 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="37.2" data-fps="30" data-width="1080" data-height="1920">
-      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="37.2" data-track-index="20" data-volume="1"></audio>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38.4" data-fps="30" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="38.4" data-track-index="20" data-volume="1"></audio>
 
       <img id="bg" src="assets/img/bg.png" alt="" />
       <img class="blob" id="ba" src="assets/img/blob-a.png" alt="" />
@@ -385,8 +385,8 @@
         tl.set("#cta", { opacity: 1 }, t9);
         tl.fromTo("#cta-t", { opacity: 0, scale: 0.5, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.2)" }, t9 + 0.08);
         tl.fromTo("#arrow", { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.25, ease: "back.out(2)" }, t9 + 0.3);
-        tl.fromTo("#arrow", { y: 0, scale: 1 }, { y: 34, scale: 1.12, duration: 0.3, yoyo: true, repeat: 7, ease: "sine.inOut", immediateRender: false }, t9 + 0.55);
-        tl.fromTo("#cta-t", { scale: 1 }, { scale: 1.05, duration: 0.6, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, t9 + 0.5);
+        tl.fromTo("#arrow", { y: 0, scale: 1 }, { y: 34, scale: 1.12, duration: 0.3, yoyo: true, repeat: 11, ease: "sine.inOut", immediateRender: false }, t9 + 0.55);
+        tl.fromTo("#cta-t", { scale: 1 }, { scale: 1.05, duration: 0.6, yoyo: true, repeat: 5, ease: "sine.inOut", immediateRender: false }, t9 + 0.5);
 
         // ---- captions: word by word, current word yellow (scene 1 uses the kinetic text instead)
         var caps = $("#caps"), groups = [], cur = [];

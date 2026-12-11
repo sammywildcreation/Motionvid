@@ -11,7 +11,7 @@ for i, w in enumerate(W):
     if w["w"] == "and" and W[i-1]["w"].endswith("."): w["w"] = "And"
     if w["w"] == "₦4,500": w["w"] = "4,500"
 SC = [0, 3.92, 6.80, 11.28, 14.90, 21.40, 24.68, 29.52, 34.44]
-DUR = 37.2
+DUR = 38.4
 open(P + "/assets/timing.js", "w").write("window.T = " + json.dumps({"dur": DUR, "sc": SC, "words": W}, ensure_ascii=False) + ";\n")
 
 # background plate + glow blobs
