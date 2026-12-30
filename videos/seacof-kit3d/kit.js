@@ -102,7 +102,7 @@ export function bag(w, h, d, o = {}) {
 // ---- paper cup with lid; h includes lid
 export function cup(r, h, o = {}) {
   const g = new THREE.Group(), L = (pts, m, n = 56) => { const q = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x * r, y * h)), n), m); g.add(q); return q; };
-  const map = memo('cup' + (o.col || '') + (o.k || ''), () => tex(1024, 512, (c, W, H) => { paperFill(c, W, H, o.col || C.white, 4, 0.02); if (o.face) o.face(c, W, H, 'front'); }));
+  const map = memo('cup' + (o.col || '') + (o.k || ''), () => tex(1024 * (o.res || 1), 512 * (o.res || 1), (c, W, H) => { paperFill(c, W, H, o.col || C.white, 4, 0.02); if (o.face) o.face(c, W, H, 'front'); }));
   const wall = L([[0.735, 0], [0.98, 0.9]], std({ map, roughness: 0.6 })); wall.rotation.y = -0.6; L([[0, 0.012], [0.7, 0.012], [0.71, 0], [0.735, 0]], std({ color: o.col || C.white }));
   if (o.sleeve) L([[0.81, 0.24], [0.835, 0.24], [0.945, 0.62], [0.92, 0.62]], kraftMat());
   L([[0.98, 0.885], [1.06, 0.885], [1.075, 0.905], [1.06, 0.925], [0.99, 0.93], [0.95, 0.985], [0.92, 1], [0.86, 1], [0.84, 0.975], [0, 0.975]], new THREE.MeshPhysicalMaterial({ color: o.lid || '#17181c', roughness: 0.42, clearcoat: 0.3 }));

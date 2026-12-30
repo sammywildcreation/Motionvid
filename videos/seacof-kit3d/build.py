@@ -8,8 +8,8 @@ FILMS = {
    end=dict(at=13.95, logo="white", top=290, px=116, col=WHITE, lines=["Big things start", "with one tap."], pill="Shop packaging now", pbg=YEL, pcol=NAVY, url="seacofpackaging.co.uk", ucol=WHITE)),
  "seacof-logo-out": dict(name="Seacof: Your Logo Wants Out", dur=22.8, bg="#0a8a81", titles=[(12.35, 14.6, 1440, 104, WHITE, ["Now that’s a logo."], NAVY), (15.5, 18.0, 275, 98, NAVY, ["Boxes. Bags. Cups.", "Even the tape."])],
    end=dict(at=18.55, logo="navy", top=290, px=108, col=NAVY, lines=["Send your logo.", "Get a quote."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="Custom print by quotation. Minimum usually 50.", ucol=NAVY)),
- "seacof-size-up": dict(name="Seacof: One Size Up", dur=17.4, bg=YEL, loop=16.7, titles=[(0.75, 1.72, 170, 330, NAVY, ["S"]), (2.42, 3.45, 130, 330, NAVY, ["M"]), (4.7, 5.8, 150, 330, NAVY, ["L"]), (6.75, 7.85, 130, 330, NAVY, ["XL"]), (10.75, 11.95, 190, 230, NAVY, ["XXXXXL"])],
-   end=dict(at=12.1, out=16.45, logo="navy", top=290, px=98, col=NAVY, lines=["However big you get."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="All your packaging in one place.", ucol=NAVY)),
+ "seacof-size-up": dict(name="Seacof: One Size Up", dur=17.4, bg=YEL, loop=16.7, titles=[(0.75, 1.72, 170, 330, NAVY, ["S"]), (2.42, 3.45, 130, 330, NAVY, ["M"]), (4.7, 5.8, 150, 330, NAVY, ["L"]), (6.8, 7.85, 130, 330, NAVY, ["XL"]), (10.75, 11.95, 200, 200, NAVY, ["XXXXXL"])],
+   end=dict(at=12.1, out=16.45, logo="navy", top=290, px=90, col=NAVY, lines=["However big you get."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="All your packaging in one place.", ucol=NAVY)),
 }
 for f, c in FILMS.items():
     d = V / f; (d / "assets/fonts").mkdir(parents=True, exist_ok=True); (d / "assets/vendor").mkdir(exist_ok=True); (d / "renders").mkdir(exist_ok=True); E = c["end"]
