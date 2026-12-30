@@ -217,7 +217,7 @@ if film == "seacof-runaway-roll":
     t = T(0.75); put(sfx, bp(nz(len(t)), 110, 900) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(13 - 11 * t / 0.75) / SR)) * (1 - t / 0.75) ** 0.6, 9.2, 0.75); put(sfx, peel(0.7), 9.2, 0.16)
     for i, n in enumerate((69, 68, 67, 66)): put(mus, pizz(m(n - 12)), 9.2 + i * 0.2 + 0.02 * i * i, 0.42 - 0.05 * i)
     put(sfx, slap(1.5), 9.95, 0.4)
-    for i, q in enumerate((10.0, 10.2, 10.4)):
+    for i, q in enumerate((10.25, 10.4, 10.55)):
         for k in (2, 1, 0): put(sfx, thud(150 + 30 * i, 0.14), q - k * 0.267, 0.4 if k else 0.6, 0.4 * i - 0.4)
     for q in (10.45, 10.8): put(sfx, tick(900), q, 0.16)
     put(mus, pizz(m(45)), 11.0, 0.55); put(mus, pizz(m(40)), 11.2, 0.55)  # two sad plucks
