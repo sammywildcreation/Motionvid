@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Seacof: One Tap</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }
+      @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #0b2550; }
+      #root { position: relative; font-family: "Archivo", sans-serif; font-weight: 900; }
+      #plate, #first, #end { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .title { position: absolute; left: 0; width: 1080px; text-align: center; letter-spacing: -0.035em; line-height: 1.04; }
+      .ln { display: block; overflow: hidden; padding: 0.04em 0 0.14em; margin-bottom: -0.12em; }
+      .in { display: inline-block; transform-origin: 0% 100%; }
+      #brand { position: absolute; left: 385px; top: 160px; width: 310px; height: 86px; }
+      #pill { position: absolute; left: 160px; top: 1470px; width: 760px; height: 128px; border-radius: 64px; font-size: 58px; line-height: 124px; text-align: center; letter-spacing: -0.02em; }
+      #url { position: absolute; left: 60px; top: 1626px; width: 960px; text-align: center; font-family: "DM Sans", sans-serif; font-weight: 600; font-size: 46px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="19.4" data-fps="30" data-width="1080" data-height="1920">
+      <video id="plate" class="clip" src="assets/plate.mp4" muted playsinline data-start="0" data-duration="19.4" data-track-index="0"></video>
+      <div id="t0" class="clip title" data-start="0.1" data-duration="1.9" data-track-index="2" style="top:150px;font-size:104px;color:#0b2550"><span class="ln"><span class="in">Watch what</span></span><span class="ln"><span class="in">one tap does.</span></span></div>
+      <div id="t1" class="clip title" data-start="3.05" data-duration="1.65" data-track-index="3" style="top:1390px;font-size:128px;color:#0b2550"><span class="ln"><span class="in">Online orders.</span></span></div>
+      <div id="t2" class="clip title" data-start="4.7" data-duration="2.05" data-track-index="2" style="top:1390px;font-size:176px;color:#0b2550"><span class="ln"><span class="in">Kitchens.</span></span></div>
+      <div id="t3" class="clip title" data-start="6.95" data-duration="1.8" data-track-index="3" style="top:1390px;font-size:190px;color:#ffffff"><span class="ln"><span class="in">Shops.</span></span></div>
+      <div id="t4" class="clip title" data-start="8.75" data-duration="2.25" data-track-index="2" style="top:1390px;font-size:158px;color:#f7c744"><span class="ln"><span class="in">Warehouses.</span></span></div>
+      <div id="end" class="clip" data-start="13.95" data-duration="5.45" data-track-index="4"><img id="brand" src="assets/brand.svg" alt="Seacof Packaging" /><div id="et" class="title" style="top:300px;font-size:122px;color:#ffffff"><span class="ln"><span class="in">Big things start</span></span><span class="ln"><span class="in">with one tap.</span></span></div><div id="pill" style="background:#f7c744;color:#0b2550">Shop packaging now</div><div id="url" style="color:#ffffff">seacofpackaging.co.uk</div></div>
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="19.4" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#t0 .in",{yPercent:112,rotation:3},{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07},0.1);tl.to("#t0 .in",{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03},1.7);
+      tl.fromTo("#t1 .in",{yPercent:112,rotation:3},{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07},3.05);tl.to("#t1 .in",{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03},4.4);
+      tl.fromTo("#t2 .in",{yPercent:112,rotation:3},{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07},4.7);tl.to("#t2 .in",{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03},6.45);
+      tl.fromTo("#t3 .in",{yPercent:112,rotation:3},{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07},6.95);tl.to("#t3 .in",{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03},8.45);
+      tl.fromTo("#t4 .in",{yPercent:112,rotation:3},{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07},8.75);tl.to("#t4 .in",{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03},10.7);
+      tl.fromTo("#brand",{opacity:0,y:-30},{opacity:1,y:0,duration:0.45,ease:"power3.out"},14.1);tl.fromTo("#et .in",{yPercent:112,rotation:3},{yPercent:0,rotation:0,duration:0.5,ease:"back.out(1.4)",stagger:0.12},14.0);tl.fromTo("#pill",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.45,ease:"back.out(2)"},14.85);tl.fromTo("#url",{opacity:0,y:24},{opacity:1,y:0,duration:0.4,ease:"power3.out"},15.1);tl.to("#pill",{scale:0.94,duration:0.1,ease:"power2.in"},16.25);tl.to("#pill",{scale:1,duration:0.35,ease:"back.out(3)"},16.349999999999998);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

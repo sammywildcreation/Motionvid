@@ -1,0 +1,65 @@
+"""Writes each film's HyperFrames project (titles, end card, audio) over its pre-rendered 3D plate."""
+import json, shutil
+from pathlib import Path
+V = Path(__file__).resolve().parent.parent; NAVY, WHITE, YEL = "#0b2550", "#ffffff", "#f7c744"
+# title: start, end, top px, font px, colour, lines
+FILMS = {
+ "seacof-onetap": dict(name="Seacof: One Tap", dur=19.4, bg=NAVY, titles=[(0.1, 1.7, 150, 104, NAVY, ["Watch what", "one tap does."]), (3.05, 4.4, 1390, 128, NAVY, ["Online orders."]), (4.7, 6.45, 1390, 176, NAVY, ["Kitchens."]), (6.95, 8.45, 1390, 190, WHITE, ["Shops."]), (8.75, 10.7, 1390, 158, YEL, ["Warehouses."])],
+   end=dict(at=13.95, logo="white", top=300, px=122, col=WHITE, lines=["Big things start", "with one tap."], pill="Shop packaging now", pbg=YEL, pcol=NAVY, url="seacofpackaging.co.uk", ucol=WHITE)),
+ "seacof-logo-out": dict(name="Seacof: Your Logo Wants Out", dur=22.8, bg="#0a8a81", titles=[(12.35, 14.6, 1500, 112, NAVY, ["Now that’s a logo."]), (15.5, 18.0, 210, 118, NAVY, ["Boxes. Bags. Cups.", "Even the tape."])],
+   end=dict(at=18.55, logo="navy", top=290, px=132, col=NAVY, lines=["Send your logo.", "Get a quote."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="Custom print by quotation. Minimum usually 50.", ucol=NAVY)),
+ "seacof-size-up": dict(name="Seacof: One Size Up", dur=17.4, bg=YEL, loop=16.7, titles=[(0.75, 1.72, 170, 330, NAVY, ["S"]), (2.42, 3.45, 130, 330, NAVY, ["M"]), (4.7, 5.8, 150, 330, NAVY, ["L"]), (6.75, 7.85, 130, 330, NAVY, ["XL"]), (10.75, 11.95, 190, 230, NAVY, ["XXXXXL"])],
+   end=dict(at=12.1, out=16.45, logo="navy", top=290, px=112, col=NAVY, lines=["However big you get."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="All your packaging in one place.", ucol=NAVY)),
+}
+for f, c in FILMS.items():
+    d = V / f; (d / "assets/fonts").mkdir(parents=True, exist_ok=True); (d / "assets/vendor").mkdir(exist_ok=True); (d / "renders").mkdir(exist_ok=True); E = c["end"]
+    for x in ("archivo-latin-900-normal", "dm-sans-latin-600-normal"): shutil.copy(V / f"seacof-ad/assets/fonts/{x}.woff2", d / "assets/fonts")
+    shutil.copy(V / "seacof-without/assets/vendor/gsap.min.js", d / "assets/vendor"); shutil.copy(V / ("seacof-ad/assets/logo-white.svg" if E["logo"] == "white" else "seacof-without/assets/logo.svg"), d / "assets/brand.svg")
+    for x in ("hyperframes.json", "CLAUDE.md", "AGENTS.md"): shutil.copy(V / "kdp-pack-ad" / x, d)
+    (d / "package.json").write_text((V / "kdp-pack-ad/package.json").read_text().replace("kdp-pack-ad", f)); (d / "meta.json").write_text(json.dumps(dict(id=f, name=f, createdAt="2026-12-30T21:00:00.000Z")) + "\n")
+    dur = c["dur"]; html, js = [], []; ln = lambda ls: "".join(f'<span class="ln"><span class="in">{l}</span></span>' for l in ls)
+    for i, (a, z, top, px, col, ls) in enumerate(c["titles"]):
+        html.append(f'<div id="t{i}" class="clip title" data-start="{a}" data-duration="{round(z - a + 0.3, 2)}" data-track-index="{2 + i % 2}" style="top:{top}px;font-size:{px}px;color:{col}">{ln(ls)}</div>')
+        js.append(f'tl.fromTo("#t{i} .in",{{yPercent:112,rotation:3}},{{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07}},{a});tl.to("#t{i} .in",{{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03}},{z});')
+    a = E["at"]; o = E.get("out"); L = round((o + 0.3 if o else dur) - a, 2)
+    html.append(f'<div id="end" class="clip" data-start="{a}" data-duration="{L}" data-track-index="4"><img id="brand" src="assets/brand.svg" alt="Seacof Packaging" /><div id="et" class="title" style="top:{E["top"]}px;font-size:{E["px"]}px;color:{E["col"]}">{ln(E["lines"])}</div><div id="pill" style="background:{E["pbg"]};color:{E["pcol"]}">{E["pill"]}</div><div id="url" style="color:{E["ucol"]}">{E["url"]}</div></div>')
+    js.append(f'tl.fromTo("#brand",{{opacity:0,y:-30}},{{opacity:1,y:0,duration:0.45,ease:"power3.out"}},{a + 0.15});tl.fromTo("#et .in",{{yPercent:112,rotation:3}},{{yPercent:0,rotation:0,duration:0.5,ease:"back.out(1.4)",stagger:0.12}},{a + 0.05});tl.fromTo("#pill",{{scale:0.6,opacity:0}},{{scale:1,opacity:1,duration:0.45,ease:"back.out(2)"}},{a + 0.9});tl.fromTo("#url",{{opacity:0,y:24}},{{opacity:1,y:0,duration:0.4,ease:"power3.out"}},{a + 1.15});tl.to("#pill",{{scale:0.94,duration:0.1,ease:"power2.in"}},{a + 2.3});tl.to("#pill",{{scale:1,duration:0.35,ease:"back.out(3)"}},{a + 2.4});')
+    if o: js.append(f'tl.to("#end",{{opacity:0,duration:0.25,ease:"power2.in"}},{o});')
+    if c.get("loop"): html.append(f'<img id="first" class="clip" src="assets/first.jpg" alt="" data-start="{c["loop"]}" data-duration="{round(dur - c["loop"], 2)}" data-track-index="1" />'); js.append(f'tl.fromTo("#first",{{opacity:0}},{{opacity:1,duration:0.55,ease:"power1.inOut"}},{c["loop"]});')
+    (d / "index.html").write_text(f'''<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>{c["name"]}</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face {{ font-family: "Archivo"; src: url("assets/fonts/archivo-latin-900-normal.woff2") format("woff2"); font-weight: 900; }}
+      @font-face {{ font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }}
+      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+      html, body, #root {{ width: 1080px; height: 1920px; overflow: hidden; background: {c["bg"]}; }}
+      #root {{ position: relative; font-family: "Archivo", sans-serif; font-weight: 900; }}
+      #plate, #first, #end {{ position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }}
+      .title {{ position: absolute; left: 0; width: 1080px; text-align: center; letter-spacing: -0.035em; line-height: 1.04; }}
+      .ln {{ display: block; overflow: hidden; padding: 0.04em 0 0.14em; margin-bottom: -0.12em; }}
+      .in {{ display: inline-block; transform-origin: 0% 100%; }}
+      #brand {{ position: absolute; left: 385px; top: 160px; width: 310px; height: 86px; }}
+      #pill {{ position: absolute; left: 160px; top: 1470px; width: 760px; height: 128px; border-radius: 64px; font-size: 58px; line-height: 124px; text-align: center; letter-spacing: -0.02em; }}
+      #url {{ position: absolute; left: 60px; top: 1626px; width: 960px; text-align: center; font-family: "DM Sans", sans-serif; font-weight: 600; font-size: {46 if len(E["url"]) < 30 else 38}px; }}
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{dur}" data-fps="30" data-width="1080" data-height="1920">
+      <video id="plate" class="clip" src="assets/plate.mp4" muted playsinline data-start="0" data-duration="{dur}" data-track-index="0"></video>
+      {chr(10).join("      " + h for h in html).strip()}
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="{dur}" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {{}};
+      const tl = gsap.timeline({{ paused: true }});
+      {chr(10).join("      " + j for j in js).strip()}
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
+''')

@@ -15,3 +15,6 @@ videos/*/capture/
 !videos/*/renders/seacof-wepack.mp4
 !videos/*/renders/seacof-without.mp4
 !videos/*/renders/kdp-pack-ad.mp4
+!videos/*/renders/seacof-onetap.mp4
+!videos/*/renders/seacof-logo-out.mp4
+!videos/*/renders/seacof-size-up.mp4

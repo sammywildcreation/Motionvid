@@ -1,0 +1,132 @@
+"""Score and sound design for the three 3D films. usage: audio.py <film>. Every hit is placed on the 3D action's own timing."""
+import sys, subprocess, re
+from pathlib import Path
+import numpy as np, soundfile as sf
+from scipy.signal import butter, sosfilt
+film = sys.argv[1]; ROOT = Path(__file__).resolve().parent.parent / film; SR = 48000; rng = np.random.default_rng(7)
+DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4}[film]; N = int(SR * DUR)
+mus, sfx, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
+def put(b, x, t, g=1.0, pan=0.0):
+    i = int(t * SR)
+    if i < 0: x = x[-i:]; i = 0
+    if i >= N: return
+    x = x[:N - i]
+    if b.ndim == 1: b[i:i+len(x)] += x * g
+    else: b[i:i+len(x), 0] += x * g * np.sqrt((1 - pan) / 2) * 1.41; b[i:i+len(x), 1] += x * g * np.sqrt((1 + pan) / 2) * 1.41
+T = lambda d: np.arange(int(d * SR)) / SR
+nz = lambda n: rng.standard_normal(n)
+def bp(x, lo, hi): return sosfilt(butter(2, [lo, min(hi, 23000)], "band", fs=SR, output="sos"), x)
+def lpf(x, f): return sosfilt(butter(2, f, "low", fs=SR, output="sos"), x)
+sweep = lambda a, b, k, t: np.sin(2 * np.pi * np.cumsum(b + (a - b) * np.exp(-t * k)) / SR)
+def thud(f, d=0.5, card=0.6):  # cardboard on a table: low body + papery slap
+    t = T(d); return sweep(f * 2.4, f, 28, t) * np.exp(-t * (3.2 / d)) + card * bp(nz(len(t)), f * 5, f * 22) * np.exp(-t * 34) * 0.9
+def slap(b=1.0): t = T(0.12); return bp(nz(len(t)), 700 * b, 3800 * b) * np.exp(-t * 55)
+def boom(d=2.2): t = T(d); return np.tanh(sweep(150, 34, 7, t) * np.exp(-t * 1.9) * 1.8) + lpf(nz(len(t)), 420) * np.exp(-t * 5) * 1.4
+def pop(f=600): t = T(0.11); return np.sin(2 * np.pi * np.cumsum(f * (1 + 1.3 * t / 0.11)) / SR) * np.exp(-t * 34) * np.minimum(t / 0.002, 1)
+def tick(f=2600): t = T(0.03); return (bp(nz(len(t)), f * 0.6, f * 1.8) + 0.5 * np.sin(2 * np.pi * f * t)) * np.exp(-t * 160)
+def tapn(): t = T(0.16); return sweep(900, 240, 60, t) * np.exp(-t * 32) + 0.5 * bp(nz(len(t)), 1500, 6000) * np.exp(-t * 130)
+def whoosh(d=0.6, lo=300, hi=5000, up=True):
+    t = T(d); x = nz(len(t)); p = t / d; a = bp(x, lo, lo * 4); b = bp(x, hi / 4, hi); k = p if up else 1 - p; return (a * (1 - k) + b * k) * np.sin(np.pi * p) ** 1.6
+def glass(): t = T(0.35); return sum(np.sin(2 * np.pi * f * t) * np.exp(-t * q) for f, q in ((1180, 22), (2730, 34), (4210, 50))) / 3 + 0.9 * sweep(260, 120, 40, t) * np.exp(-t * 20)
+def bell(f, d=1.4): t = T(d); return (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6)) * np.exp(-t * 4) * np.minimum(t / 0.002, 1)
+def boing(f): t = T(0.32); return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.5 * np.sin(np.pi * t / 0.32))) / SR) * np.exp(-t * 10) * np.minimum(t / 0.004, 1)
+def rip(d=0.35): t = T(d); return bp(nz(len(t)), 1400, 7500) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 95 * t))) * np.minimum(t / 0.02, 1) * np.minimum((d - t) / 0.02, 1)
+# instruments
+def kick(): t = T(0.34); return np.tanh(sweep(190, 47, 34, t) * np.exp(-t * 9) * 1.7)
+def clap(): t = T(0.22); e = sum(np.exp(-np.maximum(t - q, 0) * 60) * (t >= q) for q in (0, 0.011, 0.023)) / 2 + 0.3 * np.exp(-t * 20); return bp(nz(len(t)), 900, 5200) * e
+def hat(o=0): t = T(0.05 + 0.13 * o); return bp(nz(len(t)), 7500, 16000) * np.exp(-t * (75 - 52 * o))
+def bass(f, d): t = T(d); p = 2 * np.pi * f * t; return np.tanh((np.sin(p) + 0.45 * np.sin(2 * p) + 0.18 * np.sin(3 * p)) * 1.3) * np.minimum(t / 0.006, 1) * np.minimum((d - t) / 0.03, 1)
+def marim(f): t = T(0.5); return (np.sin(2 * np.pi * f * t) * np.exp(-t * 9) + 0.3 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-t * 24)) * np.minimum(t / 0.002, 1)
+def stab(fs, d=0.28):
+    t = T(d); x = sum(np.sign(np.sin(2 * np.pi * f * k * t)) for f in fs for k in (0.997, 1.003)) / len(fs) / 2; return lpf(x, 2100) * np.exp(-t * 9) * np.minimum(t / 0.004, 1)
+def pad(fs, d):
+    t = T(d); x = sum(np.sin(2 * np.pi * f * k * t + i) for i, f in enumerate(fs) for k in (0.996, 1, 1.004)) / len(fs) / 3; return x * np.clip(np.minimum(t / 0.25, (d - t) / 0.35), 0, 1)
+m = lambda n: 440 * 2 ** ((n - 69) / 12)
+K_, CL, H, HO = kick(), clap(), hat(), hat(1)
+def groove(t0, t1, bpm, prog, lead, kpat=(0, 2), level=lambda t: 1.0, swing=0.0, hats=True, stabs=True):
+    b = 60 / bpm; i = 0
+    while t0 + i * b / 4 < t1 - 0.02:
+        t = t0 + i * b / 4 + (swing * b / 4 if i % 2 else 0); s16 = i % 16; bar = i // 16; ch = prog[bar % len(prog)]; g = level(t)
+        if s16 % 4 == 0 and s16 // 4 in kpat: put(mus, K_, t, 0.8 * g)
+        if s16 == 10 and bar % 2: put(mus, K_, t, 0.5 * g)
+        if s16 in (4, 12): put(mus, CL, t, 0.42 * g)
+        if hats: put(mus, HO if s16 % 8 == 6 else H, t, (0.13 if s16 % 4 == 2 else 0.065) * g, 0.25)
+        if s16 in (0, 3, 6, 10, 14): put(mus, bass(m(ch[0] - 24 + (12 if s16 == 14 else 0)), b * 0.42), t, 0.36 * g)
+        if stabs and s16 in (2, 7, 10): put(mus, stab([m(n) for n in ch]), t, 0.10 * g, -0.3)
+        n = lead[i % len(lead)]
+        if n is not None: put(mus, marim(m(ch[n % len(ch)] + 12 * (1 + n // len(ch)))), t, 0.17 * g, 0.35 if i % 4 else -0.35)
+        i += 1
+    return t0 + i * b / 4
+say = []
+if film == "seacof-onetap":
+    TAP = 1.75; hits = [2.03, 2.28, 2.61, 2.98, 3.38, 3.79, 4.22, 4.71, 5.19, 5.71, 6.25, 6.77, 7.35, 7.95, 8.59, 9.25, 9.92, 10.61, 11.32]; SL = 12.73
+    t = T(1.7); put(sfx, bp(nz(len(t)), 200, 1400) * (t / 1.7) ** 2 * 0.25, 0.05, 0.35)
+    for q in (0.2, 0.34, 0.5, 0.7, 0.95): put(sfx, tick(1800), q, 0.10)
+    put(sfx, tapn(), TAP, 1.0); put(sfx, bell(1760, 0.8), TAP + 0.12, 0.14); put(sfx, bell(2217, 0.9), TAP + 0.2, 0.12)
+    for i, h in enumerate(hits):  # each domino is bigger, so each knock is lower and longer
+        k = i / 18; put(sfx, thud(190 * (42 / 190) ** k, 0.22 + 0.9 * k, 0.7 - 0.2 * k), h, 0.55 + 0.55 * k, 0.3 * (-1) ** i * (1 - k)); put(sfx, slap(1.3 - 0.8 * k), h, 0.35)
+        if i > 3: put(sfx, whoosh(0.4 + 0.4 * k, 200 - 90 * k, 2600 - 1400 * k), h - 0.3 - 0.3 * k, 0.16)
+    groove(TAP + 0.28, 11.3, 118, [(57, 60, 64, 67), (53, 57, 60, 64), (55, 59, 62, 65), (52, 56, 59, 62)], [0, None, 2, None, 1, None, None, 3, None, 2, None, 1, None, 4, None, None], (0, 1, 2, 3), lambda t: 0.45 + 0.4 * min(1, (t - TAP) / 6))
+    t = T(1.42); put(sfx, bp(nz(len(t)), 90, 900) * (t / 1.42) ** 3, 11.32, 0.8); put(sfx, sweep(300, 60, 1.6, t) * (t / 1.42) ** 2, 11.32, 0.3)
+    put(sfx, boom(2.6), SL, 1.25)
+    for d, w in zip([0, .16, .34, .24, .3, .44, .52, .65], [62, 90, 130, 150, 140, 190, 230, 260]): put(sfx, thud(w, 0.35), SL + 0.12 + d + 0.3, 0.55); put(sfx, pop(300 + w), SL + 0.44 + d, 0.10)
+    groove(SL + 1.3, DUR - 1.1, 118, [(60, 64, 67, 71), (57, 60, 64, 67)], [0, None, 1, None, 2, None, 3, None, 4, None, 3, None, 2, None, 1, None], (0, 1, 2, 3), lambda t: 0.62)
+    put(mus, pad([m(n) for n in (48, 60, 64, 67, 71)], DUR - SL - 0.2), SL + 0.2, 0.35)
+    say = [(0, 1.98), (1, 3.08), (2, 4.75), (3, 7.0), (4, 8.75), (5, 14.0), (6, 16.75)]
+if film == "seacof-logo-out":
+    for i, h in enumerate((0.28, 0.82, 1.36)): put(sfx, glass(), h, 0.55 + 0.1 * i); put(sfx, boing(300 + 40 * i), h - 0.18, 0.14)
+    put(sfx, whoosh(0.4), 1.5, 0.22)
+    for a, n, c in ((2.15, 13, 24), (2.75, 20, 34), (3.4, 3, 10), (5.5, 19, 28)):
+        for i in range(n): put(sfx, tick(2300 + 500 * rng.random()), a + (i + 1) / c, 0.13)
+    put(sfx, tapn(), 4.15, 0.6); put(sfx, whoosh(0.35), 4.5, 0.2); put(sfx, bell(1318, 0.7), 4.72, 0.13); put(sfx, bell(1760, 0.8), 4.82, 0.13); put(sfx, tapn(), 6.45, 0.7)
+    b = 60 / 124
+    for i, n in enumerate([0, 2, 4, 7, 4, 2] * 5):
+        t = 0.28 + i * b / 2
+        if t < 6.45: put(mus, marim(m(60 + n)), t, 0.24, 0.3 * (-1) ** i); i % 4 == 0 and put(mus, bass(m(36), 0.2), t, 0.26)
+    t = T(0.3); put(sfx, sweep(220, 900, -4, t) * np.minimum(t / 0.3, 1), 6.45, 0.12)
+    put(sfx, glass(), 6.75, 0.9); put(sfx, pop(260), 6.75, 0.9); put(sfx, slap(), 6.75, 0.9); put(sfx, whoosh(0.7), 6.7, 0.5)
+    t = T(1.0); put(sfx, np.sin(2 * np.pi * np.cumsum(1500 - 1050 * t) / SR) * np.minimum(t / 0.1, 1) * 0.6, 7.35, 0.13); LAND = 8.35
+    put(sfx, boom(1.6), LAND, 0.95); put(sfx, boing(180), LAND + 0.02, 0.4); put(sfx, slap(0.6), LAND, 1.0)
+    sc = [0, 2, 4, 7, 9]
+    for i in range(170):  # wave of boxes hopping: a swelling run of pops that climbs the scale
+        q = 4.0 * ((i + rng.random()) / 170) ** 0.62; n = 60 + sc[i % 5] + 12 * int(min(2, q / 1.3)); put(sfx, pop(m(n)), LAND + 0.1 + q, 0.17 * (1 - 0.12 * q), rng.uniform(-0.8, 0.8)); i % 3 == 0 and put(sfx, thud(150 + 90 * rng.random(), 0.12), LAND + 0.35 + q, 0.12, rng.uniform(-0.8, 0.8))
+    pr = [(60, 64, 67, 69), (57, 60, 64, 67), (53, 57, 60, 64), (55, 59, 62, 67)]
+    groove(LAND, 20.6, 124, pr, [0, None, 2, 1, None, 3, None, 4, None, 2, None, 5, 4, None, 2, None], (0, 1, 2, 3), lambda t: 0.85 if t < 18.3 else 0.62, 0.12)
+    put(mus, pad([m(n) for n in (48, 60, 64, 67, 74)], 2.6), DUR - 2.6, 0.4); put(mus, K_, 20.6, 0.6)
+    for q in (13.7, 14.15): put(sfx, pop(500), q, 0.5); put(sfx, pop(760), q + 0.2, 0.5); put(sfx, thud(110, 0.25), q + 0.28, 0.4)
+    put(sfx, whoosh(0.5), 14.85, 0.35)
+    for d, w in zip([0, .14, .2, .26, .36, .44, .5], [70, 95, 130, 170, 210, 150, 230]): put(sfx, thud(w, 0.35), 15.1 + d + 0.18, 0.5)
+    for i, q in enumerate((16.35, 17.1, 17.85, 18.6, 19.34, 20.1)): put(sfx, boing(420 - 20 * i), q, 0.26 * 0.8 ** i)
+    say = [(0, 0.35), (1, 2.3), (2, 4.75), (3, 6.0), (4, 9.6), (5, 15.55), (6, 18.6), (7, 20.75)]
+if film == "seacof-size-up":
+    BAG, BOX, FL, PAL, COV, W = 2.35, 4.15, 4.4, 6.55, 7.15, 7.75
+    lay = lambda a: (lambda t: 0 if t < a else 1)
+    groove(0.0, 16.6, 112, [(55, 59, 62, 66), (52, 55, 59, 62), (48, 52, 55, 59), (50, 54, 57, 60)], [0, None, 1, None, 2, None, 3, None, 4, None, 3, None, 2, None, 1, None], (0, 1, 2, 3), lambda t: 0.3 if t < BAG else 0.45 if t < BOX else 0.6 if t < PAL else 0.8 if t < 11 else 0.7)
+    for t0, sz, f in ((BAG, 0.55, 150), (BOX, 0.75, 90), (PAL, 0.95, 58), (COV, 1.0, 48)): put(sfx, thud(f, 0.3 + sz * 0.5), t0, sz); put(sfx, slap(1.2 - 0.5 * sz), t0, 0.4)
+    for t0, f in ((BAG - 0.62, 300), (BOX - 0.66, 220), (PAL - 0.72, 150)): put(sfx, boing(f), t0, 0.28); put(sfx, whoosh(0.6), t0, 0.2); put(sfx, pop(f * 1.5), t0 + 0.13, 0.4)
+    for i in range(4): put(sfx, slap(0.9), FL + [0, .05, .16, .2][i] + 0.3, 0.35)
+    put(sfx, rip(0.3), FL + 0.55, 0.3)
+    for i in range(35): put(sfx, thud(110 + 50 * rng.random(), 0.15), PAL - 0.46 + 0.013 * (i % 12) + 0.13 * (i // 12), 0.16, rng.uniform(-0.6, 0.6))
+    for i in range(260):  # pallets landing outward: a rolling thunder
+        q = 2.9 * ((i + rng.random()) / 260) ** 0.6; put(sfx, thud(46 + 60 * rng.random(), 0.3, 0.8), W + 0.12 + q, 0.19 * (1 - 0.18 * q), rng.uniform(-0.8, 0.8))
+    t = T(11.2)  # Shepard rise: always climbing, never arriving
+    sh = sum(np.sin(2 * np.pi * np.cumsum(55 * 2 ** ((o + t / 5.6) % 6)) / SR) * np.sin(np.pi * ((o + t / 5.6) % 6) / 6) ** 2 for o in range(6)); put(mus, sh * (t / 11.2) ** 1.5 * np.minimum((11.2 - t) / 0.08, 1), 0, 0.14)
+    put(sfx, whoosh(3.0, 120, 2400), 7.9, 0.4); put(sfx, boom(2.4), 11.05, 0.95); put(mus, pad([m(n) for n in (43, 55, 59, 62, 69)], 6.2), 11.1, 0.42); put(sfx, whoosh(0.8), 16.5, 0.25)
+    say = [(0, 0.45), (1, 2.5), (2, 4.4), (3, 6.75), (4, 8.35), (5, 11.35), (6, 15.25)]
+spans = []
+for i, t0 in say:
+    x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
+    x = sosfilt(butter(2, 90, "high", fs=SR, output="sos"), x); x /= np.sqrt(np.mean(x[np.abs(x) > 0.02] ** 2)) / 0.17; x = np.tanh(x * 1.1); put(vo, x, t0); spans.append((round(t0, 2), round(t0 + len(x) / SR, 2)))
+assert all(a[1] <= b[0] + 0.02 for a, b in zip(spans, spans[1:])) and spans[-1][1] < DUR, spans
+duck = np.ones(N)
+for a, z in spans: duck[int(max(0, a - 0.08) * SR):int((z + 0.12) * SR)] = 0
+k = int(0.09 * SR); duck = np.convolve(duck, np.ones(k) / k, "same"); env = duck[:, None]
+# short room so the synthesis sits in one space
+ir = nz(int(0.5 * SR)) * np.exp(-T(0.5) * 11); ir = bp(ir, 250, 6000); F = 2 ** int(np.ceil(np.log2(N + len(ir)))); rev = lambda x: np.fft.irfft(np.fft.rfft(x, F) * np.fft.rfft(ir, F), F)[:N]
+wet = np.stack([rev(sfx[:, 0]), np.roll(rev(sfx[:, 1]), 300)], 1); wet *= 0.10 * np.sqrt(np.mean(sfx ** 2)) / (np.sqrt(np.mean(wet ** 2)) + 1e-9) * 2
+mix = mus * (0.42 + 0.58 * env) * 0.75 + (sfx + wet) * (0.62 + 0.38 * env) * 0.8 + vo[:, None] * 1.05
+fade = np.minimum(1, (DUR - np.arange(N) / SR) / (0.12 if film == "seacof-size-up" else 1.0)); mix = np.tanh(mix * fade[:, None] * 0.9)
+(ROOT / "assets/audio").mkdir(parents=True, exist_ok=True); w = "/dev/shm/" + film + ".wav"; sf.write(w, mix / max(1, np.abs(mix).max()), SR)
+I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", subprocess.run(["ffmpeg", "-nostats", "-i", w, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr)[-1])
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w, "-af", f"volume={-13.8 - I}dB,alimiter=limit=0.84:level=false", "-ar", "48000", "-c:a", "aac", "-b:a", "256k", str(ROOT / "assets/audio/mix.m4a")], check=True); Path(w).unlink()
+print(film, "raw LUFS", I, "vo", spans)
