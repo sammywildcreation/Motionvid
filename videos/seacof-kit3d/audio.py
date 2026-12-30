@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 film = sys.argv[1]; ROOT = Path(__file__).resolve().parent.parent / film; SR = 48000; rng = np.random.default_rng(7)
-DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0}[film]; N = int(SR * DUR)
+DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0, "seacof-runaway-roll": 21.2}[film]; N = int(SR * DUR)
 mus, sfx, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
 def put(b, x, t, g=1.0, pan=0.0):
     i = int(t * SR)
@@ -178,6 +178,61 @@ if film == "seacof-packing-beat":
     for i in range(4): put(sfx, thud(130 + 25 * i, 0.22), 17.0 + i * 0.125, 0.45, 0.5 * (-1) ** i)
     put(mus, KK, 20.0, 0.9); put(mus, pad([m(n) for n in (45, 57, 60, 64, 71)], 1.0), 20.0, 0.4); put(mus, cupn(69), 20.0, 0.5)
     say = [(0, 0.12), (1, 2.1), (2, 4.1), (3, 6.1), (4, 8.1), (5, 12.1), (6, 14.1), (7, 16.8), (8, 18.4)]
+if film == "seacof-runaway-roll":
+    B = 0.4  # 150 bpm
+    def roll(d, f=70, up=1.0):  # a hollow tube trundling along a floor
+        t = T(d); w = 0.55 + 0.45 * np.sin(2 * np.pi * np.cumsum(9 * (1 + (up - 1) * t / d)) / SR); return (bp(nz(len(t)), f, f * 7) * w * 1.3 + 0.35 * np.sin(2 * np.pi * f * t) * w) * np.minimum(t / 0.05, 1) * np.minimum((d - t) / 0.06, 1)
+    def peel(d):  # film coming off a roll
+        t = T(d); return bp(nz(len(t)), 1300, 6500) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 13 * t))) * np.minimum(t / 0.03, 1) * np.minimum((d - t) / 0.05, 1)
+    def pizz(f): t = T(0.26); return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t) * np.exp(-t * 14) + 0.25 * np.sin(6 * np.pi * f * t) * np.exp(-t * 26)) * np.exp(-t * 13) * np.minimum(t / 0.002, 1)
+    def chase(t0, t1, prog, lead, g=1.0, full=True):  # original two-beat gallop: oom-pah bass, plucked tune, snare gallop
+        i = 0
+        while t0 + i * B / 4 < t1 - 0.02:
+            t = t0 + i * B / 4; s = i % 16; ch = prog[(i // 16) % len(prog)]
+            if s % 4 == 0: put(mus, bass(m(ch[0] + (0 if s % 8 == 0 else 7) - 12), 0.17), t, 0.5 * g); put(mus, K_, t, 0.62 * g)
+            if s % 4 == 2: put(mus, stab([m(n) for n in ch[1]], 0.16), t, 0.17 * g, -0.25); full and put(mus, CL, t, 0.24 * g)
+            if full and s % 4 in (0, 2, 3): put(mus, H, t, 0.13 * g, 0.3)
+            n = lead[i % len(lead)]
+            if n is not None: put(mus, pizz(m(n)), t, 0.34 * g, 0.2 * (-1) ** i); full and put(mus, marim(m(n + 12)), t, 0.13 * g, -0.3)
+            i += 1
+    Am, Dm, E7, C_, G_ = (45, (57, 60, 64)), (50, (57, 62, 65)), (52, (56, 59, 62, 64)), (48, (55, 60, 64)), (43, (55, 59, 62))
+    L1 = [69, None, 72, None, 76, None, 74, 72, 71, None, 72, None, 69, None, 64, None, 74, None, 77, None, 81, None, 79, 77, 76, None, 77, None, 74, None, 69, None, 71, None, 74, None, 80, None, 77, 74, 76, None, 74, None, 71, None, 68, None, 69, None, 72, 71, 69, None, 68, None, 69, None, 64, None, 69, None, None, None]
+    # A: a nervous tiptoe, a creak, the fall
+    for i, n in enumerate((57, 60, 57, 62)): put(mus, pizz(m(n)), i * 0.2, 0.5); put(mus, bass(m(33), 0.1), i * 0.2, 0.2)
+    for i, q in enumerate((0.12, 0.42, 0.7)): t = T(0.22); put(sfx, bp(np.sign(np.sin(2 * np.pi * np.cumsum(190 + 90 * i + 500 * t) / SR)), 300, 2600) * np.sin(np.pi * t / 0.22), q, 0.13)
+    put(sfx, roll(0.3, 120), 0.78, 0.4); t = T(0.36); put(sfx, np.sin(2 * np.pi * np.cumsum(1250 - 2100 * t) / SR) * np.minimum(t / 0.03, 1), 1.06, 0.13)
+    put(sfx, thud(72, 0.5), 1.42, 1.0); put(sfx, slap(0.6), 1.42, 0.7); put(sfx, thud(95, 0.25), 1.66, 0.5); put(sfx, roll(0.45, 80, 2), 1.55, 0.5); [put(sfx, boing(360 + 70 * i), 1.1 + i * 0.06, 0.2, i * 0.5 - 0.5) for i in range(3)]
+    # B: doors
+    put(sfx, slap(0.5), 2.12, 1.2); put(sfx, thud(85, 0.4), 2.12, 0.9); put(sfx, thud(130, 0.2), 2.3, 0.6, -0.6); put(sfx, thud(140, 0.2), 2.32, 0.6, 0.6); put(sfx, roll(1.1, 75, 1.6), 2.15, 0.4)
+    for i in range(3):
+        for k in range(4): q = 2.54 + 0.24 * i + 0.32 * k; q < 3.55 and put(sfx, thud(170 + 40 * i, 0.12), q, 0.3, 0.3 * i - 0.3)
+    chase(2.4, 9.2, (Am, Dm, E7, Am), L1, 0.95)
+    # C: a step per beat
+    for n in range(6): q = 3.6 + n * B; put(sfx, thud(118 - 7 * n, 0.26, 0.9), q, 0.75); put(sfx, pop(300 - 18 * n), q, 0.25); [put(sfx, thud(190 + 35 * i, 0.1), q + (0.3, 0.95, 0.6)[i] * B % B, 0.24, 0.4 * i - 0.4) for i in range(3)]
+    # D: round and round, climbing
+    put(sfx, roll(0.45, 85, 1.5), 5.98, 0.45); put(sfx, peel(2.0), 6.4, 0.3)
+    for k in range(6): put(sfx, whoosh(0.32, 300 + 90 * k, 3000 + 500 * k), 6.4 + k / 3, 0.3, 0.6 * (-1) ** k)
+    put(sfx, bell(m(81), 0.9), 8.4, 0.22); put(sfx, whoosh(0.6, up=False), 8.42, 0.35); put(sfx, slap(1.2), 8.4, 0.6)
+    # E: it slows, the band gives up, the tube tips to a stop
+    t = T(0.75); put(sfx, bp(nz(len(t)), 110, 900) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(13 - 11 * t / 0.75) / SR)) * (1 - t / 0.75) ** 0.6, 9.2, 0.75); put(sfx, peel(0.7), 9.2, 0.16)
+    for i, n in enumerate((69, 68, 67, 66)): put(mus, pizz(m(n - 12)), 9.2 + i * 0.2 + 0.02 * i * i, 0.42 - 0.05 * i)
+    put(sfx, slap(1.5), 9.95, 0.4)
+    for i, q in enumerate((10.0, 10.2, 10.4)):
+        for k in (2, 1, 0): put(sfx, thud(150 + 30 * i, 0.14), q - k * 0.267, 0.4 if k else 0.6, 0.4 * i - 0.4)
+    for q in (10.45, 10.8): put(sfx, tick(900), q, 0.16)
+    put(mus, pizz(m(45)), 11.0, 0.55); put(mus, pizz(m(40)), 11.2, 0.55)  # two sad plucks
+    # F: typing is the tune
+    put(sfx, whoosh(0.3), 11.56, 0.3); put(sfx, tapn(), 11.98, 0.7)
+    for i, n in enumerate((69, 72, 76, 72, 69, 76, 77, None, 74, 77, 81, 80)): put(sfx, tick(1900 + 60 * i), 12.1 + (i + 1) * 0.1, 0.4); n and put(mus, pizz(m(n)), 12.1 + (i + 1) * 0.1, 0.34)
+    put(sfx, tapn(), 13.5, 0.6); [put(sfx, bell(m(n), 0.7), 13.55 + k * 0.08, 0.13) for k, n in enumerate((76, 81, 84))]
+    for i in range(4): put(mus, bass(m(45), 0.2), 12.0 + i * 0.4 + (0.4 if i > 3 else 0), 0.24)
+    put(sfx, tapn(), 14.42, 1.0); t = T(1.0); put(sfx, lpf(nz(len(t)), 170) * (t / 1.0) ** 1.6 * (0.7 + 0.3 * np.sin(2 * np.pi * 19 * t)), 13.82, 1.6)
+    # G: the whole herd
+    put(sfx, boom(1.8), 14.8, 0.85); chase(14.8, 20.4, (C_, G_, Am, E7), [n and n + 3 for n in L1] if 0 else [72, None, 76, None, 79, None, 76, 79, 84, None, 83, None, 79, None, 76, None, 74, None, 79, None, 83, None, 79, 83, 86, None, 83, None, 79, None, 74, None, 72, None, 76, None, 81, None, 76, 81, 84, None, 81, None, 76, None, 72, None, 71, None, 74, None, 80, None, 76, 80, 83, None, 80, None, 76, None, 74, None], 0.95)
+    for i in range(10): q = 14.8 + 0.18 * i; put(sfx, roll(0.55, 55 + 12 * (i % 4), 1.8), q, 0.34, rng.uniform(-0.8, 0.8)); put(sfx, thud(60 + 14 * (i % 5), 0.25), q + 0.1, 0.4, rng.uniform(-0.7, 0.7))
+    for i in range(3): put(sfx, whoosh(0.4), 16.75 + i * 0.13, 0.18); put(sfx, pop(420 + 90 * i), 17.2 + i * 0.13, 0.45, 0.5 * i - 0.5); put(sfx, thud(130, 0.2), 17.2 + i * 0.13, 0.4)
+    put(mus, K_, 20.4, 0.9); put(mus, stab([m(n) for n in (60, 64, 67, 72)], 0.5), 20.4, 0.4); put(mus, bass(m(36), 0.5), 20.4, 0.5); put(mus, marim(m(84)), 20.4, 0.4)
+    say = [(0, 0.1), (1, 2.3), (2, 3.7), (3, 6.45), (4, 10.4), (5, 11.8), (6, 15.0), (7, 17.4), (8, 19.5)]
 spans = []
 for i, t0 in say:
     x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
