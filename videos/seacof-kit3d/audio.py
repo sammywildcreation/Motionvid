@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 film = sys.argv[1]; ROOT = Path(__file__).resolve().parent.parent / film; SR = 48000; rng = np.random.default_rng(7)
-DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4}[film]; N = int(SR * DUR)
+DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0}[film]; N = int(SR * DUR)
 mus, sfx, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
 def put(b, x, t, g=1.0, pan=0.0):
     i = int(t * SR)
@@ -113,6 +113,29 @@ if film == "seacof-size-up":
     sh = sum(np.sin(2 * np.pi * np.cumsum(55 * 2 ** ((o + t / 5.6) % 6)) / SR) * np.sin(np.pi * ((o + t / 5.6) % 6) / 6) ** 2 for o in range(6)); put(mus, sh * (t / 11.2) ** 1.5 * np.minimum((11.2 - t) / 0.08, 1), 0, 0.14)
     put(sfx, whoosh(3.0, 120, 2400), 7.9, 0.4); put(sfx, boom(2.4), 11.05, 0.95); put(mus, pad([m(n) for n in (43, 55, 59, 62, 69)], 6.2), 11.1, 0.42); put(sfx, whoosh(0.8), 16.5, 0.25)
     say = [(0, 0.45), (1, 2.5), (2, 4.4), (3, 6.75), (4, 8.35), (5, 11.35), (6, 15.25)]
+if film == "seacof-thin-air":
+    TAPS, CUT, BIG, BW, END = (4.75, 5.95, 7.15), (8.85, 9.95, 11.05, 12.15), 13.25, (13.95, 15.45), 15.6; B = 60 / 109.09  # one bar = 2.2 s, so every second cut lands on a downbeat
+    def crinkle(d, g0=1.0):  # stretch film pulled off a roll: squeaky, crackling, rising
+        t = T(d); x = bp(nz(len(t)), 900, 5200) * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * (9 + 12 * t / d) * t))); c = np.zeros(len(t)); c[rng.integers(0, len(t), int(130 * d))] = 1; c = bp(np.convolve(c, np.exp(-np.arange(300) / 40), "same"), 2000, 9000) * 7
+        return (x * 0.5 + c + 0.16 * np.sin(2 * np.pi * np.cumsum(330 + 420 * t / d + 14 * np.sin(2 * np.pi * 23 * t)) / SR)) * np.minimum(t / 0.04, 1) * np.minimum((d - t) / 0.05, 1) * g0
+    # act one: nearly nothing. tiptoe marimba, soft landings of things you cannot see
+    for i, n in enumerate([0, None, 7, None, 3, None, 7, 10, 0, None, 7, None, 3, 2, 0, None]):
+        t = 0.05 + i * B / 2
+        if n is not None and t < 4.4: put(mus, marim(m(57 + n)), t, 0.26, 0.3 * (-1) ** i); i % 4 == 0 and put(mus, bass(m(33), 0.18), t, 0.24)
+    for i in range(3): put(sfx, boing(330 + 60 * i), 1.25 + i * 0.16, 0.16, i * 0.4 - 0.4); put(sfx, thud(150 + 25 * i, 0.2), 1.59 + i * 0.16, 0.34, i * 0.4 - 0.4); put(sfx, thud(150 + 25 * i, 0.2), 3.07 + (2 - i) * 0.14, 0.3, i * 0.4 - 0.4)
+    put(sfx, whoosh(0.5), 3.85, 0.32); put(sfx, thud(120, 0.25), 4.3, 0.3)
+    for i, q in enumerate(TAPS):
+        p = (-0.5, 0, 0.5)[i]; put(sfx, tapn(), q, 0.85); put(sfx, whoosh(0.35), q, 0.4, p); put(sfx, crinkle(1.0), q + 0.3, 0.34, p); put(sfx, bell(m((76, 79, 83)[i]), 1.0), q + 1.3, 0.2, p); put(sfx, pop(520 + 120 * i), q + 1.3, 0.45, p); put(sfx, thud(100, 0.3), q + 1.64, 0.4, p); put(sfx, whoosh(0.4, up=False), q + 1.25, 0.2, p)
+    pr = [(57, 60, 64, 67), (53, 57, 60, 64), (60, 64, 67, 71), (55, 59, 62, 67)]
+    groove(TAPS[0] + 0.3 - 0.0, CUT[0] - 0.12, 109.09, pr, [0, None, 2, None, 3, None, 1, None, 4, None, 2, None, 3, 1, None, None], (0, 2), lambda t: 0.42 + 0.12 * (t - 4.75) / 4)
+    put(sfx, whoosh(0.45), 8.5, 0.4)
+    groove(CUT[0], BIG - 0.05, 109.09, pr, [0, 2, None, 3, None, 4, 2, None, 0, 2, None, 5, None, 4, 3, 2], (0, 1, 2, 3), lambda t: 0.88)
+    for i, q in enumerate(CUT): put(sfx, slap(1.1), q, 0.45); put(sfx, whoosh(0.32), q + 0.3, 0.42); put(sfx, pop(420 + 70 * i), q + 0.58, 0.6); put(sfx, thud(130 - 14 * i, 0.32), q + 0.6, 0.75); put(sfx, bell(m((72, 76, 79, 84)[i]), 0.8), q + 0.6, 0.13)
+    put(sfx, boom(1.0), BIG, 0.55); put(sfx, thud(48, 0.7), BIG + 0.6, 0.7); put(sfx, crinkle(1.5), BW[0], 0.42); t = T(1.5); put(sfx, bp(nz(len(t)), 90, 1200) * (t / 1.5) ** 2.5, BW[0], 0.5); put(mus, sweep(520, 110, -0.9, t) * 0 + np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2 * t / 1.5)) / SR) * (t / 1.5) ** 2, BW[0], 0.13)
+    put(sfx, boom(2.2), BW[1] + 0.08, 0.95); put(sfx, whoosh(0.8), BW[1] - 0.1, 0.35)
+    groove(END - 0.07, DUR - 1.6, 109.09, pr, [0, None, 2, 3, None, 4, None, 2, None, 5, None, 4, 3, None, 2, None], (0, 1, 2, 3), lambda t: 0.66); put(mus, pad([m(n) for n in (45, 57, 60, 64, 71)], 3.0), DUR - 3.0, 0.4); put(mus, K_, DUR - 1.55, 0.6)
+    for i in range(3): put(sfx, thud(120 + 30 * i, 0.32), END + 0.35 + i * 0.13, 0.6); put(sfx, boing(360 + 60 * i), END + 2.4 + i * 0.12, 0.13)
+    say = [(0, 0.3), (1, 2.5), (2, 4.0), (3, 8.98), (4, 10.08), (5, 11.18), (6, 12.28), (7, 13.45), (8, 15.8), (9, 18.4)]
 spans = []
 for i, t0 in say:
     x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
