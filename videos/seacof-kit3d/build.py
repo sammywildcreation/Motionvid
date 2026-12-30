@@ -6,7 +6,7 @@ V = Path(__file__).resolve().parent.parent; NAVY, WHITE, YEL = "#0b2550", "#ffff
 FILMS = {
  "seacof-onetap": dict(name="Seacof: One Tap", dur=19.4, bg=NAVY, titles=[(0.1, 1.7, 200, 100, NAVY, ["Watch what", "one tap does."]), (3.05, 4.4, 1355, 128, NAVY, ["Online orders."]), (4.7, 6.45, 1355, 176, NAVY, ["Kitchens."]), (6.95, 8.45, 1355, 190, WHITE, ["Shops."]), (8.75, 10.7, 1430, 138, YEL, ["Warehouses."])],
    end=dict(at=13.95, logo="white", top=290, px=116, col=WHITE, lines=["Big things start", "with one tap."], pill="Shop packaging now", pbg=YEL, pcol=NAVY, url="seacofpackaging.co.uk", ucol=WHITE)),
- "seacof-logo-out": dict(name="Seacof: Your Logo Wants Out", dur=22.8, bg="#0a8a81", titles=[(12.35, 14.6, 1470, 112, NAVY, ["Now that’s a logo."]), (15.5, 18.0, 210, 118, NAVY, ["Boxes. Bags. Cups.", "Even the tape."])],
+ "seacof-logo-out": dict(name="Seacof: Your Logo Wants Out", dur=22.8, bg="#0a8a81", titles=[(12.35, 14.6, 1440, 104, WHITE, ["Now that’s a logo."], NAVY), (15.5, 18.0, 230, 102, NAVY, ["Boxes. Bags. Cups.", "Even the tape."])],
    end=dict(at=18.55, logo="navy", top=290, px=116, col=NAVY, lines=["Send your logo.", "Get a quote."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="Custom print by quotation. Minimum usually 50.", ucol=NAVY)),
  "seacof-size-up": dict(name="Seacof: One Size Up", dur=17.4, bg=YEL, loop=16.7, titles=[(0.75, 1.72, 170, 330, NAVY, ["S"]), (2.42, 3.45, 130, 330, NAVY, ["M"]), (4.7, 5.8, 150, 330, NAVY, ["L"]), (6.75, 7.85, 130, 330, NAVY, ["XL"]), (10.75, 11.95, 190, 230, NAVY, ["XXXXXL"])],
    end=dict(at=12.1, out=16.45, logo="navy", top=290, px=98, col=NAVY, lines=["However big you get."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="All your packaging in one place.", ucol=NAVY)),
@@ -18,7 +18,10 @@ for f, c in FILMS.items():
     for x in ("hyperframes.json", "CLAUDE.md", "AGENTS.md"): shutil.copy(V / "kdp-pack-ad" / x, d)
     (d / "package.json").write_text((V / "kdp-pack-ad/package.json").read_text().replace("kdp-pack-ad", f)); (d / "meta.json").write_text(json.dumps(dict(id=f, name=f, createdAt="2026-12-30T21:00:00.000Z")) + "\n")
     dur = c["dur"]; html, js = [], []; ln = lambda ls: "".join(f'<span class="ln"><span class="in">{l}</span></span>' for l in ls)
-    for i, (a, z, top, px, col, ls) in enumerate(c["titles"]):
+    for i, (a, z, top, px, col, ls, *tp) in enumerate(c["titles"]):
+        if tp:  # printed on a strip of packing tape that unrolls across the frame
+            html.append(f'<div id="t{i}" class="clip tapewrap" data-start="{a}" data-duration="{round(z - a + 0.35, 2)}" data-track-index="{2 + i % 2}" style="top:{top}px"><div class="strip" style="background:{tp[0]};color:{col};font-size:{px}px">{ls[0]}</div></div>')
+            js.append(f'tl.fromTo("#t{i} .strip",{{clipPath:"inset(0% 100% 0% 0%)"}},{{clipPath:"inset(0% 0% 0% 0%)",duration:0.45,ease:"power3.inOut"}},{a});tl.to("#t{i} .strip",{{clipPath:"inset(0% 0% 0% 100%)",duration:0.3,ease:"power3.in"}},{z});'); continue
         html.append(f'<div id="t{i}" class="clip title" data-start="{a}" data-duration="{round(z - a + 0.3, 2)}" data-track-index="{2 + i % 2}" style="top:{top}px;font-size:{px}px;color:{col}">{ln(ls)}</div>')
         js.append(f'tl.fromTo("#t{i} .in",{{yPercent:112,rotation:3}},{{yPercent:0,rotation:0,duration:0.42,ease:"back.out(1.5)",stagger:0.07}},{a});tl.to("#t{i} .in",{{yPercent:-114,duration:0.26,ease:"power3.in",stagger:0.03}},{z});')
     a = E["at"]; o = E.get("out"); L = round((o + 0.3 if o else dur) - a, 2)
@@ -41,6 +44,8 @@ for f, c in FILMS.items():
       #root {{ position: relative; font-family: "Archivo", sans-serif; font-weight: 900; }}
       #plate, #first, #end {{ position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }}
       .title {{ position: absolute; left: 0; width: 1080px; text-align: center; letter-spacing: -0.035em; line-height: 1.04; }}
+      .tapewrap {{ position: absolute; left: 0; width: 1080px; height: 260px; }}
+      .strip {{ position: absolute; left: -60px; top: 40px; width: 1200px; height: 176px; line-height: 168px; text-align: center; letter-spacing: -0.035em; transform: rotate(-3deg); }}
       .ln {{ display: block; overflow: hidden; padding: 0.04em 0 0.14em; margin-bottom: -0.12em; }}
       .in {{ display: inline-block; transform-origin: 0% 100%; }}
       #brand {{ position: absolute; left: 385px; top: 185px; width: 310px; height: 86px; }}
