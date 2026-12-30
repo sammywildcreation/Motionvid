@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 film = sys.argv[1]; ROOT = Path(__file__).resolve().parent.parent / film; SR = 48000; rng = np.random.default_rng(7)
-DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0}[film]; N = int(SR * DUR)
+DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0}[film]; N = int(SR * DUR)
 mus, sfx, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
 def put(b, x, t, g=1.0, pan=0.0):
     i = int(t * SR)
@@ -136,6 +136,48 @@ if film == "seacof-thin-air":
     groove(END - 0.07, DUR - 1.6, 109.09, pr, [0, None, 2, 3, None, 4, None, 2, None, 5, None, 4, 3, None, 2, None], (0, 1, 2, 3), lambda t: 0.66); put(mus, pad([m(n) for n in (45, 57, 60, 64, 71)], 3.0), DUR - 3.0, 0.4); put(mus, K_, DUR - 1.55, 0.6)
     for i in range(3): put(sfx, thud(120 + 30 * i, 0.32), END + 0.35 + i * 0.13, 0.6); put(sfx, boing(360 + 60 * i), END + 2.4 + i * 0.12, 0.13)
     say = [(0, 0.3), (1, 2.5), (2, 4.0), (3, 8.98), (4, 10.08), (5, 11.18), (6, 12.28), (7, 13.45), (8, 15.8), (9, 18.4)]
+if film == "seacof-packing-beat":
+    B, Q = 0.5, 0.125; TUNE = [0, None, 2, None, 4, None, 3, 2, None, 1, None, 3, 4, None, 2, None]; NOTE = [57, 60, 62, 64, 67]; TAPS = [8.25, 8.5, 8.75, 9, 9.25, 9.5, 9.625, 9.75]
+    def boxkick(big=1.0):  # carton dropped on a stage: sub, cardboard body, flap slap
+        t = T(0.42); x = np.tanh(sweep(210, 46, 30, t) * np.exp(-t * 7.5) * 1.9 * big); a = thud(118, 0.3, 0.9); x[:len(a)] += 0.38 * a; b = slap(0.7); x[int(0.012 * SR):int(0.012 * SR) + len(b)] += 0.5 * b; return x
+    def tapesnare(d=0.2):  # rip off the roll, then the snap as it cuts
+        x = np.zeros(int(0.3 * SR)); a = rip(d); x[:len(a)] += a * np.linspace(1.1, 0.5, len(a)); c = CL; x[:len(c)] += 1.0 * c; t = T(0.12); x[:len(t)] += 0.7 * sweep(330, 185, 40, t) * np.exp(-t * 26); return x
+    def bub(i): f = 1500 + 420 * (i * 7 % 5); t = T(0.06); return np.sin(2 * np.pi * np.cumsum(f * (1 + 1.6 * t / 0.06)) / SR) * np.exp(-t * 75) + 0.8 * bp(nz(len(t)), 5000, 15000) * np.exp(-t * 130)
+    def cupn(n):  # tuned paper cup: marimba with a hollow papery knock
+        x = marim(m(n)); a = bp(nz(int(0.05 * SR)), 500, 2600) * np.exp(-T(0.05) * 90); x[:len(a)] += 0.8 * a; return x
+    KK, SN = boxkick(), tapesnare()
+    def bar(t0, box=0, tape=0, wrap=0, cups=0, low=0, chord=0, ch=(45, (57, 60, 64, 67)), t1=99):
+        def go(b, x, t, g, p=0.0): t < t1 - 0.01 and put(b, x, t, g, p)
+        for i in range(16):
+            t = t0 + i * Q
+            if box and i % 4 == 0: go(mus, KK, t, 0.8 * box)
+            if tape and i in (4, 12): go(mus, SN, t, 0.62 * tape)
+            if tape and i == 14: go(mus, SN, t, 0.34 * tape, 0.3)
+            if wrap: go(mus, bub(i), t, wrap * (0.26 if i % 4 == 2 else 0.17), 0.4 * (-1) ** i)
+            if cups and TUNE[i] is not None: go(mus, cupn(NOTE[TUNE[i]] + 12), t, 0.36 * cups, (TUNE[i] - 2) * 0.22)
+            if low and i in (0, 3, 6, 8, 11, 14): go(mus, bass(m(ch[0] - 12 + (12 if i == 14 else 0)), 0.17), t, 0.42 * low)
+            if chord and i in (2, 6, 10, 13): go(mus, stab([m(n) for n in ch[1]]), t, 0.17 * chord, 0.25 * (-1) ** i)
+    Am, F_, C_, G_ = (45, (57, 60, 64, 67)), (41, (57, 60, 65, 67)), (48, (55, 60, 64, 67)), (43, (55, 59, 62, 67))
+    bar(0, box=1); [put(sfx, bp(nz(int(0.3 * SR)), 2500, 9000) * np.exp(-T(0.3) * 14), k * B + 0.03, 0.13) for k in range(4)]  # paper burst
+    bar(2, box=0.9, tape=1.1); [put(sfx, whoosh(0.22), a - 0.12, 0.3, p) for a, p in ((2.5, 0.3), (3.5, -0.3), (3.75, 0.2))]
+    bar(4, box=0.85, tape=0.8, wrap=1.7)
+    bar(6, box=0.8, tape=0.75, wrap=0.9, cups=1.3)
+    # the build: thumb taps on the shop's + button become the snare roll
+    bar(8, cups=0.5, wrap=0.4, t1=9.5); put(sfx, whoosh(0.4), 7.95, 0.25)
+    for i, q in enumerate(TAPS): put(sfx, tapn(), q, 0.8); put(mus, CL, q, 0.2 + 0.04 * i); put(sfx, pop(m(69 + i * 2)), q, 0.4); put(mus, KK, q, 0.25 + 0.03 * i)
+    t = T(1.6); put(sfx, bp(nz(len(t)), 500, 7000) * (t / 1.6) ** 2.2, 8.3, 0.24); put(mus, np.sin(2 * np.pi * np.cumsum(220 * 2 ** (2 * t / 1.6)) / SR) * (t / 1.6) ** 2, 8.3, 0.12); put(sfx, tapn(), 9.93, 0.9)
+    # the drop: the whole kit at once
+    put(sfx, boom(1.6), 10.0, 0.75); [bar(10 + 2 * k, 1.05, 1, 1, 0.95, 1, 1, c) for k, c in enumerate((Am, F_, C_))]
+    for q, f in ((12.0, 150), (12.5, 190), (12.75, 230)): put(sfx, thud(f, 0.22), q, 0.5)
+    for i, q in enumerate((13, 13.125, 13.25, 13.375)): put(sfx, slap(0.8 + 0.12 * i), q, 0.7, 0.4 * (-1) ** i); put(sfx, thud(140 + 20 * i, 0.16), q, 0.45)
+    put(sfx, rip(0.17), 13.5, 0.75); put(sfx, whoosh(0.36), 13.62, 0.32); put(sfx, thud(80, 0.3), 13.97, 0.5)
+    for i in range(9): q = 14 + i * 0.25; put(sfx, thud(105, 0.18, 0.9), q, 0.62 if i < 8 else 0.9); put(sfx, tick(1500), q, 0.18); i < 8 and put(sfx, whoosh(0.16, 200, 1800), q + 0.1, 0.12)
+    put(mus, KK, 16, 1.0); put(sfx, boom(1.2), 16, 0.6); put(sfx, pop(700), 16.3, 0.55)  # everything stops, one last bubble
+    for k, c in enumerate((Am, F_)): bar(16.5 + 2 * k, 0.8, 0.7, 0.75, 0.75, 0.75, 0.6, c, 20.0)
+    put(sfx, thud(75, 0.35), 16.7, 0.6)
+    for i in range(4): put(sfx, thud(130 + 25 * i, 0.22), 17.0 + i * 0.125, 0.45, 0.5 * (-1) ** i)
+    put(mus, KK, 20.0, 0.9); put(mus, pad([m(n) for n in (45, 57, 60, 64, 71)], 1.0), 20.0, 0.4); put(mus, cupn(69), 20.0, 0.5)
+    say = [(0, 0.12), (1, 2.1), (2, 4.1), (3, 6.1), (4, 8.1), (5, 12.1), (6, 14.1), (7, 16.8), (8, 18.4)]
 spans = []
 for i, t0 in say:
     x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
