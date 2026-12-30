@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 film = sys.argv[1]; ROOT = Path(__file__).resolve().parent.parent / film; SR = 48000; rng = np.random.default_rng(7)
-DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0, "seacof-runaway-roll": 21.2}[film]; N = int(SR * DUR)
+DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0, "seacof-runaway-roll": 21.2, "seacof-the-fold": 22.4}[film]; N = int(SR * DUR)
 mus, sfx, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
 def put(b, x, t, g=1.0, pan=0.0):
     i = int(t * SR)
@@ -233,6 +233,49 @@ if film == "seacof-runaway-roll":
     for i in range(3): put(sfx, whoosh(0.4), 16.75 + i * 0.13, 0.18); put(sfx, pop(420 + 90 * i), 17.2 + i * 0.13, 0.45, 0.5 * i - 0.5); put(sfx, thud(130, 0.2), 17.2 + i * 0.13, 0.4)
     put(mus, K_, 20.4, 0.9); put(mus, stab([m(n) for n in (60, 64, 67, 72)], 0.5), 20.4, 0.4); put(mus, bass(m(36), 0.5), 20.4, 0.5); put(mus, marim(m(84)), 20.4, 0.4)
     say = [(0, 0.1), (1, 2.3), (2, 3.7), (3, 6.45), (4, 10.4), (5, 11.8), (6, 15.0), (7, 17.4), (8, 19.5)]
+if film == "seacof-the-fold":
+    B = 8 / 15; b = lambda q: q * B  # 112.5 bpm; every crease lands where the card does
+    def crease(f=1.0): t = T(0.09); return bp(nz(len(t)), 900 * f, 6500 * f) * np.exp(-t * 70) + 0.7 * bp(nz(len(t)), 260 * f, 900 * f) * np.exp(-t * 45)
+    def rustle(d, r=17): t = T(d); return bp(nz(len(t)), 1600, 8000) * (0.25 + 0.75 * np.abs(np.sin(2 * np.pi * r * t + 2 * np.sin(9 * t))) ** 3) * np.sin(np.pi * t / d)
+    def flap(): return slap(0.7) * 0.8 + thud(120, 0.12) * 0.5
+    def harp(f): t = T(0.9); return sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * q) for k, a, q in ((1, 1, 5), (2, 0.42, 9), (3, 0.18, 14), (4, 0.08, 20))) * np.minimum(t / 0.002, 1)
+    D_, A_, Bm, G_, Em, Fs = (38, (62, 66, 69, 74)), (45, (61, 64, 69, 73)), (47, (62, 66, 71, 74)), (43, (62, 67, 71, 74)), (40, (64, 67, 71, 76)), (42, (61, 66, 69, 73))
+    CH = [D_, A_, Bm, G_, D_, A_, G_, Em, Bm, None, D_, A_, Bm, G_, Em, A_, D_, G_, D_, D_, D_]  # two beats each; silence for the blank sheet
+    LV = [0.55, 0.6, 0.75, 0.8, 0.85, 0.95, 1, 1, 0.9, 0, 0.6, 0.65, 0.7, 0.8, 1.05, 1.1, 0.75, 0.6, 0.95, 0.7, 0.5]; PT = (0, 2, 1, 3, 2, 1, 3, 2)
+    for i, (c, g) in enumerate(zip(CH, LV)):
+        if not c: continue
+        t0 = 2 * i; last = i >= 18
+        put(mus, pad([m(n - 12) for n in c[1][:3]] + [m(c[1][1])], b(2) + 0.35), max(0, b(t0) - 0.02), 0.34 * g)
+        if i == 20: continue
+        for k in range(8): put(mus, harp(m(c[1][PT[k]] + (12 if k in (3, 6) else 0))), b(t0 + k / 4), (0.30 if k % 4 == 0 else 0.2) * g, 0.35 * (-1) ** k)
+        if i >= 1: put(mus, bass(m(c[0]), b(0.9)), b(t0), 0.36 * g); put(mus, bass(m(c[0] + 12), b(0.35)), b(t0 + 1.5), 0.26 * g)
+        if 3 <= i <= 8 or 10 <= i <= 15: put(mus, K_, b(t0), 0.6 * g); put(mus, K_, b(t0 + 1), 0.5 * g); [put(mus, H, b(t0 + k + 0.5), 0.12 * g, 0.3) for k in (0, 1)]
+        if 5 <= i <= 8 or 13 <= i <= 15: put(mus, CL, b(t0 + 1), 0.24 * g); [put(mus, H, b(t0 + k / 4), 0.06 * g, -0.3) for k in range(8)]
+    for q, n in ((0.25, 78), (1.5, 81), (3, 78), (6.5, 73), (8, 76), (10.5, 74), (12, 78), (14.5, 79), (16, 83), (30, 79), (31, 81), (32, 86), (35, 86), (35.5, 90), (36.5, 93)): put(mus, marim(m(n)), b(q), 0.34)
+    put(sfx, whoosh(0.5, 200, 2600, False), 0.02, 0.3); put(sfx, rustle(0.45), 0.05, 0.2); put(sfx, flap(), b(1.1), 1.0)
+    put(sfx, rip(0.3), b(1.5), 0.35); [put(sfx, whoosh(0.35), b(1.6 + i * 0.04), 0.14, (-0.7, -0.6, 0.6, 0.7)[i]) for i in range(4)]
+    for q, f, g in ((2.5, 0.9, 0.6), (2.71, 1, 0.65), (3.07, 1.1, 0.6), (3.25, 1.2, 0.65), (3.55, 1.35, 0.85)): put(sfx, crease(f), b(q), g, rng.uniform(-0.4, 0.4))
+    put(sfx, thud(110, 0.3), b(4.1), 0.8)
+    for Ts in (6, 10, 14, 18, 21):  # open out, spin edge-on, lie down
+        [put(sfx, crease(1.3 - 0.12 * k), b(Ts - 1.22 + 0.17 * k), 0.38, 0.4 * (-1) ** k) for k in range(4) if Ts < 21]
+        put(sfx, whoosh(0.62, 260, 4200), b(Ts) - 0.42, 0.42); put(sfx, rustle(0.4, 24), b(Ts) - 0.2, 0.2); Ts < 21 and put(sfx, flap(), b(Ts + 0.5), 0.8)
+    t = T(b(1.1)); put(sfx, bp(nz(len(t)), 700, 5200) * np.sin(np.pi * t / t[-1]) ** 0.8, b(6.5), 0.2); put(sfx, crease(1.4), b(7.65), 0.5); put(sfx, thud(170, 0.22), b(8), 0.75); put(sfx, tick(1500), b(8), 0.6); t = T(0.9); put(sfx, bp(nz(len(t)), 3500, 9000) * np.sin(np.pi * t / 0.9) ** 2, b(8.2), 0.06)
+    for q, f in ((10.93, 0.8), (11.1, 0.95), (11.17, 1.05)): put(sfx, crease(f), b(q), 0.65)
+    put(sfx, thud(95, 0.35), b(11.7), 0.95); put(sfx, crease(0.7), b(11.98), 0.5); put(sfx, pop(520), b(12), 0.9); put(sfx, boom(1.0), b(12), 0.32); [put(sfx, tick(rng.uniform(2200, 5200)), b(12) + 0.1 + 1.1 * rng.random() ** 1.4, 0.13, rng.uniform(-0.8, 0.8)) for _ in range(40)]; [put(sfx, bell(m(n), 0.9), b(12) + 0.07 * k, 0.11) for k, n in enumerate((78, 81, 86))]
+    for q, f in ((14.98, 0.85), (15.48, 1.0), (15.7, 1.15)): put(sfx, crease(f), b(q), 0.7)
+    put(sfx, pop(420), b(15.85), 0.4, -0.3); put(sfx, pop(520), b(15.93), 0.4, 0.3); put(sfx, rustle(0.45, 28), b(16), 0.34)
+    for q in (19.52, 20.02): put(sfx, rustle(0.22, 12), b(q), 0.26); put(sfx, crease(0.7), b(q + 0.4), 0.28)
+    put(sfx, tapn(), b(21.55), 0.35)
+    for i, q in enumerate((22.25, 23.25, 24.25)): put(sfx, tapn(), b(q), 0.7); put(mus, marim(m((74, 78, 81)[i])), b(q), 0.34)
+    for i, q in enumerate((24.75, 25, 25.25)): put(sfx, tick(1900 + 150 * i), b(q), 0.55)
+    put(sfx, whoosh(0.5), b(25.6), 0.2); put(sfx, tapn(), b(26.5), 0.9); [put(sfx, bell(m(n), 1.2), b(26.5) + 0.06 * k, 0.16) for k, n in enumerate((81, 86, 90))]
+    put(sfx, whoosh(0.7, 200, 4200), b(27.35), 0.5); put(sfx, flap(), b(28.5), 1.0)
+    for d in np.linspace(1, 13, 46): q = 28.35 + d * 0.105; put(sfx, crease(rng.uniform(0.8, 1.5)), b(q + 0.5), 0.2, rng.uniform(-0.8, 0.8)); d > 1 and put(mus, harp(m((74, 76, 78, 81, 83, 86, 88, 90)[int(d * 1.7) % 8])), b(28.35 + d * 0.12), 0.07, rng.uniform(-0.7, 0.7))
+    for d in np.linspace(0, 11, 60): q = 29.95 + d * 0.075; put(sfx, crease(rng.uniform(0.8, 1.4)), b(q + 0.55), 0.24, rng.uniform(-0.8, 0.8)); put(sfx, thud(rng.uniform(90, 190), 0.2), b(q + 1.25), 0.2, rng.uniform(-0.8, 0.8))
+    put(sfx, boom(1.6), b(31.2), 0.55); put(sfx, whoosh(0.95, 160, 2600, False), b(32.1), 0.5)
+    put(sfx, whoosh(1.0, 300, 6000), b(35) - 0.95, 0.26); put(sfx, crease(1.2), b(34.95), 0.7); put(sfx, thud(80, 0.5, 0.3), b(35), 0.8); [put(sfx, bell(m(n), 2.2), b(35) + 0.05 * k, 0.2) for k, n in enumerate((74, 81, 86, 90))]
+    put(sfx, tapn(), 21.06, 0.35)
+    say = [(0, 0.2), (1, 3.45), (2, 5.5), (3, 7.65), (4, 9.72), (5, 11.35), (6, 12.98), (7, 15.35), (8, 18.95), (9, 20.55)]
 spans = []
 for i, t0 in say:
     x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
