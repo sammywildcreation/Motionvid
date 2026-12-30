@@ -4,12 +4,12 @@ from pathlib import Path
 V = Path(__file__).resolve().parent.parent; NAVY, WHITE, YEL = "#0b2550", "#ffffff", "#f7c744"
 # title: start, end, top px, font px, colour, lines
 FILMS = {
- "seacof-onetap": dict(name="Seacof: One Tap", dur=19.4, bg=NAVY, titles=[(0.1, 1.7, 150, 104, NAVY, ["Watch what", "one tap does."]), (3.05, 4.4, 1390, 128, NAVY, ["Online orders."]), (4.7, 6.45, 1390, 176, NAVY, ["Kitchens."]), (6.95, 8.45, 1390, 190, WHITE, ["Shops."]), (8.75, 10.7, 1390, 158, YEL, ["Warehouses."])],
-   end=dict(at=13.95, logo="white", top=300, px=122, col=WHITE, lines=["Big things start", "with one tap."], pill="Shop packaging now", pbg=YEL, pcol=NAVY, url="seacofpackaging.co.uk", ucol=WHITE)),
- "seacof-logo-out": dict(name="Seacof: Your Logo Wants Out", dur=22.8, bg="#0a8a81", titles=[(12.35, 14.6, 1500, 112, NAVY, ["Now that’s a logo."]), (15.5, 18.0, 210, 118, NAVY, ["Boxes. Bags. Cups.", "Even the tape."])],
-   end=dict(at=18.55, logo="navy", top=290, px=132, col=NAVY, lines=["Send your logo.", "Get a quote."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="Custom print by quotation. Minimum usually 50.", ucol=NAVY)),
+ "seacof-onetap": dict(name="Seacof: One Tap", dur=19.4, bg=NAVY, titles=[(0.1, 1.7, 200, 100, NAVY, ["Watch what", "one tap does."]), (3.05, 4.4, 1355, 128, NAVY, ["Online orders."]), (4.7, 6.45, 1355, 176, NAVY, ["Kitchens."]), (6.95, 8.45, 1355, 190, WHITE, ["Shops."]), (8.75, 10.7, 1430, 138, YEL, ["Warehouses."])],
+   end=dict(at=13.95, logo="white", top=290, px=116, col=WHITE, lines=["Big things start", "with one tap."], pill="Shop packaging now", pbg=YEL, pcol=NAVY, url="seacofpackaging.co.uk", ucol=WHITE)),
+ "seacof-logo-out": dict(name="Seacof: Your Logo Wants Out", dur=22.8, bg="#0a8a81", titles=[(12.35, 14.6, 1470, 112, NAVY, ["Now that’s a logo."]), (15.5, 18.0, 210, 118, NAVY, ["Boxes. Bags. Cups.", "Even the tape."])],
+   end=dict(at=18.55, logo="navy", top=290, px=116, col=NAVY, lines=["Send your logo.", "Get a quote."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="Custom print by quotation. Minimum usually 50.", ucol=NAVY)),
  "seacof-size-up": dict(name="Seacof: One Size Up", dur=17.4, bg=YEL, loop=16.7, titles=[(0.75, 1.72, 170, 330, NAVY, ["S"]), (2.42, 3.45, 130, 330, NAVY, ["M"]), (4.7, 5.8, 150, 330, NAVY, ["L"]), (6.75, 7.85, 130, 330, NAVY, ["XL"]), (10.75, 11.95, 190, 230, NAVY, ["XXXXXL"])],
-   end=dict(at=12.1, out=16.45, logo="navy", top=290, px=112, col=NAVY, lines=["However big you get."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="All your packaging in one place.", ucol=NAVY)),
+   end=dict(at=12.1, out=16.45, logo="navy", top=290, px=98, col=NAVY, lines=["However big you get."], pill="seacofpackaging.co.uk", pbg=NAVY, pcol=WHITE, url="All your packaging in one place.", ucol=NAVY)),
 }
 for f, c in FILMS.items():
     d = V / f; (d / "assets/fonts").mkdir(parents=True, exist_ok=True); (d / "assets/vendor").mkdir(exist_ok=True); (d / "renders").mkdir(exist_ok=True); E = c["end"]
@@ -43,9 +43,9 @@ for f, c in FILMS.items():
       .title {{ position: absolute; left: 0; width: 1080px; text-align: center; letter-spacing: -0.035em; line-height: 1.04; }}
       .ln {{ display: block; overflow: hidden; padding: 0.04em 0 0.14em; margin-bottom: -0.12em; }}
       .in {{ display: inline-block; transform-origin: 0% 100%; }}
-      #brand {{ position: absolute; left: 385px; top: 160px; width: 310px; height: 86px; }}
-      #pill {{ position: absolute; left: 160px; top: 1470px; width: 760px; height: 128px; border-radius: 64px; font-size: 58px; line-height: 124px; text-align: center; letter-spacing: -0.02em; }}
-      #url {{ position: absolute; left: 60px; top: 1626px; width: 960px; text-align: center; font-family: "DM Sans", sans-serif; font-weight: 600; font-size: {46 if len(E["url"]) < 30 else 38}px; }}
+      #brand {{ position: absolute; left: 385px; top: 185px; width: 310px; height: 86px; }}
+      #pill {{ position: absolute; left: 160px; top: {E['top'] + 24 + round(E['px'] * 1.1 * len(E['lines']))}px; width: 760px; height: 112px; border-radius: 56px; font-size: 54px; line-height: 108px; text-align: center; letter-spacing: -0.02em; }}
+      #url {{ position: absolute; left: 60px; top: {E['top'] + 156 + round(E['px'] * 1.1 * len(E['lines']))}px; width: 960px; text-align: center; font-family: "DM Sans", sans-serif; font-weight: 600; font-size: {46 if len(E["url"]) < 30 else 38}px; }}
     </style>
   </head>
   <body>
