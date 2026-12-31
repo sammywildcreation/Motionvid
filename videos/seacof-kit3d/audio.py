@@ -334,7 +334,7 @@ if film == "seacof-the-refill":
     put(sfx, pop(520), b(8.45), 0.4); flaps(8.9, 2.2, 4.6, 0.3, 0.5); put(sfx, whoosh(0.5, 200, 3000), b(10.2), 0.2, 0.5)
     d = b(7); t = T(d); put(sfx, lpf(nz(len(t)), 260) * np.sin(np.pi * t / d) ** 0.5, b(6.5), 0.05)  # an empty room
     x, sr = sf.read(ROOT / "assets/vo/line2.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x); x /= np.abs(x).max()
-    for i, (t0, g) in enumerate(((5.74, 0.34), (6.08, 0.2), (6.42, 0.1), (6.76, 0.05))): put(sfx, bp(x, 300 + 60 * i, 3000 - 480 * i), t0, g * 1.5, 0.5 * (-1) ** i)
+    for i, (t0, g) in enumerate(((5.64, 0.34), (5.93, 0.2), (6.22, 0.1), (6.51, 0.05))): put(sfx, bp(x, 300 + 60 * i, 3000 - 480 * i), t0, g * 1.5, 0.5 * (-1) ** i)
     # C: the shop. Each tap turns a bay, each turn adds a note
     put(sfx, whoosh(0.6, 160, 2600), b(13.0), 0.5); put(sfx, thud(110, 0.35), b(14.15), 0.55); put(sfx, tick(900), b(14.15), 0.3)
     for i, c in enumerate(((57, 64, 67, 72), (62, 65, 69, 76), (55, 62, 67, 71), (60, 64, 67, 76))): put(mus, pad([m(n) for n in c], b(2) + 0.35), b(14.3 + 2 * i), 0.42)
@@ -356,7 +356,7 @@ if film == "seacof-the-refill":
     put(sfx, tapn(), 20.3, 0.7)
     for i, q in enumerate((40.7, 40.95, 41.2)): turn(q, 0.95, 120 - 14 * i, (0.6, -0.6, 0)[i]); put(mus, bell(m((79, 84, 88)[i]), 0.9), b(q + 0.72), 0.14)
     put(mus, K_, b(44), 0.7); put(mus, stab([m(n) for n in (60, 64, 67, 71, 76)], 0.7), b(44), 0.35); put(mus, bass(m(36), 0.6), b(44), 0.45); [put(mus, marim(m(n)), b(44) + 0.05 * k, 0.3) for k, n in enumerate((72, 76, 79, 84))]
-    say = [(0, 0.12), (1, 2.22), (2, 5.3), (3, 6.85), (4, 11.5), (5, 12.25), (6, 13.0), (7, 13.72), (8, 15.05), (9, 18.05), (10, 20.85)]
+    say = [(0, 0.12), (1, 2.22), (2, 5.28), (3, 6.85), (4, 11.5), (5, 12.25), (6, 13.0), (7, 13.72), (8, 15.05), (9, 18.05), (10, 20.85)]
 spans = []
 for i, t0 in say:
     x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
