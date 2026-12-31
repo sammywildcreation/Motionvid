@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 film = sys.argv[1]; ROOT = Path(__file__).resolve().parent.parent / film; SR = 48000; rng = np.random.default_rng(7)
-DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0, "seacof-runaway-roll": 21.2, "seacof-the-fold": 22.4, "seacof-one-basket": 21.6}[film]; N = int(SR * DUR)
+DUR = {"seacof-onetap": 19.4, "seacof-logo-out": 22.8, "seacof-size-up": 17.4, "seacof-thin-air": 21.0, "seacof-packing-beat": 21.0, "seacof-runaway-roll": 21.2, "seacof-the-fold": 22.4, "seacof-one-basket": 21.6, "seacof-the-refill": 23.0}[film]; N = int(SR * DUR)
 mus, sfx, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
 def put(b, x, t, g=1.0, pan=0.0):
     i = int(t * SR)
@@ -315,6 +315,48 @@ if film == "seacof-one-basket":
     put(mus, K_, b(38), 0.9); put(mus, stab([m(n) for n in (63, 67, 70, 75)], 0.5), b(38), 0.45); put(mus, bass(m(39), 0.5), b(38), 0.5)
     groove(b(39), b(44), 128.5714, P2, L2, kpat=(0, 2), level=lambda t: 0.55, swing=0.1); put(sfx, tapn(), 20.05, 0.35); put(mus, stab([m(n) for n in (63, 67, 70, 75)], 0.6), b(44), 0.35); put(mus, bass(m(39), 0.6), b(44), 0.45); [put(mus, marim(m(n)), b(44) + 0.05 * k, 0.3) for k, n in enumerate((75, 79, 82, 87))]
     say = [(0, 0.36), (1, 2.0), (2, 2.86), (3, 3.74), (4, 4.72), (5, 5.64), (6, 6.52), (7, 7.95), (8, 10.45), (9, 12.7), (10, 17.78), (11, 19.6)]
+if film == "seacof-the-refill":
+    B = 0.5; b = lambda q: q * B  # 120 bpm
+    def flaps(q0, dur, f, g, pan, lo=260, hi=1700):  # card wings beating: soft push down, papery tail
+        n = int(dur * B * f)
+        for k in range(n): t = T(0.105); x = bp(nz(len(t)), lo, hi) * np.sin(np.pi * t / 0.105) ** 1.5 + 0.5 * lpf(nz(len(t)), 220) * np.sin(np.pi * t / 0.105); e = k / n; put(sfx, x, b(q0) + (k + 0.15) / f, g * (0.35 + 0.9 * e) * (1 - max(0, e - 0.8) * 3), pan * e)
+    def turn(q, g=1.0, f=120, pan=0.0): put(sfx, whoosh(0.2, 300, 3400), b(q) + 0.02, 0.3 * g, pan); put(sfx, thud(f, 0.24), b(q + 0.72), 0.6 * g, pan); put(sfx, tick(1500), b(q + 0.72), 0.22 * g, pan)
+    P1 = ((57, 60, 64, 67), (62, 65, 69, 72), (55, 59, 62, 65), (60, 64, 67, 71)); L1 = [None, 2, None, 3, 4, None, 3, None, 2, None, None, 1, 2, None, 3, None]; L2 = [4, None, 3, None, 2, None, None, 3, None, 4, None, 5, None, 4, None, None]
+    # A: business is good. Every pack that leaves takes a bit of the band with it
+    groove(0, b(4), 120, P1, L1, kpat=(0, 1, 2, 3), swing=0.08, level=lambda t: 0.95)
+    groove(b(4), b(5), 120, P1[1:], [None], kpat=(0, 1), stabs=False, level=lambda t: 0.7); [put(mus, H, b(5 + k / 2), 0.08 - 0.02 * k) for k in range(4)]; put(mus, bass(m(33), 0.3), b(5), 0.3)
+    out = [(-0.75, -1, 1), (0.75, -.3, 0), (1.25, 1, 1), (1.5, -.8, 1), (2, .9, 0), (2.5, -1, 0), (2.75, .9, 1), (3, .7, 0), (3.25, -.8, 2), (3.5, -.4, 1), (3.75, .5, 0), (4, .2, 1), (4.25, -1, 2), (4.5, -1, 1), (4.75, 1, 1), (5, -.5, 1), (5.25, .8, 1)]
+    for i, (q, pan, kind) in enumerate(out):
+        put(sfx, bell(m((76, 79, 81, 84, 86, 88, 91, 93)[i % 8]), 0.6), max(0, b(q)), 0.11, pan * 0.5); put(sfx, pop(330 + 22 * i), max(0, b(q)), 0.4, pan * 0.4); put(sfx, whoosh(0.5, 200, 3600), b(q + 1.5), 0.2, pan * 0.8)
+        if kind: flaps(max(0, q), 2.7, 4.6 if kind == 1 else 3.6, 0.2, pan)
+    # B: the last one looks round, and thinks better of it
+    for q, f in ((6.4, 520), (7.2, 430), (8.0, 480)): put(sfx, boing(f), b(q), 0.3); put(sfx, thud(200, 0.12), b(q + 0.35), 0.25)
+    put(sfx, pop(520), b(8.45), 0.4); flaps(8.9, 2.2, 4.6, 0.3, 0.5); put(sfx, whoosh(0.5, 200, 3000), b(10.2), 0.2, 0.5)
+    d = b(7); t = T(d); put(sfx, lpf(nz(len(t)), 260) * np.sin(np.pi * t / d) ** 0.5, b(6.5), 0.05)  # an empty room
+    x, sr = sf.read(ROOT / "assets/vo/line2.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x); x /= np.abs(x).max()
+    for i, (t0, g) in enumerate(((5.74, 0.34), (6.08, 0.2), (6.42, 0.1), (6.76, 0.05))): put(sfx, bp(x, 300 + 60 * i, 3000 - 480 * i), t0, g * 1.5, 0.5 * (-1) ** i)
+    # C: the shop. Each tap turns a bay, each turn adds a note
+    put(sfx, whoosh(0.6, 160, 2600), b(13.0), 0.5); put(sfx, thud(110, 0.35), b(14.15), 0.55); put(sfx, tick(900), b(14.15), 0.3)
+    for i, c in enumerate(((57, 64, 67, 72), (62, 65, 69, 76), (55, 62, 67, 71), (60, 64, 67, 76))): put(mus, pad([m(n) for n in c], b(2) + 0.35), b(14.3 + 2 * i), 0.42)
+    taps = (16.5, 17.5, 18.25, 19, 19.5, 20, 20.25, 20.5, 20.75)
+    for i, q in enumerate(taps): put(sfx, tapn(), b(q), 0.75); n = (60, 64, 67, 69, 72, 74, 76, 79, 84)[i]; put(mus, marim(m(n)), b(q), 0.5); put(mus, bell(m(n + 12), 0.8), b(q), 0.13); put(mus, bass(m(n - 24), 0.16), b(q), 0.2); turn(q + 0.06, 0.85, 105 + 14 * i, 0.4 * (i % 3 - 1))
+    [put(mus, H, b(19 + k / 4), 0.04 + 0.008 * k) for k in range(8)]
+    put(sfx, tapn(), b(22), 1.0); [put(sfx, bell(m(n), 1.0), b(22) + 0.06 + 0.08 * k, 0.17) for k, n in enumerate((79, 84, 88))]; put(sfx, whoosh(b(0.95), 160, 7000), b(22.05), 0.55)
+    # D: the whole wall. One ring of bays per word
+    put(sfx, boom(1.8), b(23), 0.75); groove(b(23), b(33.5), 120, P1, L2, kpat=(0, 1, 2, 3), swing=0.08)
+    for k, q in enumerate((22.9, 24.4, 25.9, 27.4)):
+        put(sfx, whoosh(0.7, 200, 4200 + 600 * k), b(q), 0.32); put(sfx, thud(90 - 6 * k, 0.4), b(q + 0.1), 0.6)
+        for i in range(26 + 8 * k): z = rng.uniform(0, 1) ** 0.8; put(sfx, slap(rng.uniform(0.7, 2.0)), b(q + 0.5 + 1.15 * z), 0.09, rng.uniform(-1, 1) * z)
+    put(sfx, whoosh(0.8, 160, 6500), b(29.4), 0.55); [put(sfx, slap(rng.uniform(0.6, 1.8)), b(29.8 + 1.5 * i / 60), 0.1, rng.uniform(-0.8, 0.8)) for i in range(60)]; [put(mus, CL, b(30 + k / 8), 0.07 + 0.03 * k) for k in range(8)]
+    put(sfx, boom(1.8), b(31), 0.7); put(mus, stab([m(n) for n in (60, 64, 67, 72, 76)], 0.6), b(31), 0.4)
+    put(sfx, whoosh(1.2, 140, 5200, False), b(33.7), 0.6); [put(sfx, slap(rng.uniform(0.6, 1.6)), b(34 + 1.6 * i / 40), 0.09, rng.uniform(-0.8, 0.8)) for i in range(40)]; put(sfx, thud(70, 0.5), b(36), 0.9); put(mus, stab([m(n) for n in (60, 64, 67, 71)], 0.5), b(36), 0.3)
+    # E: it starts again, and one click sorts it
+    groove(b(36), b(44), 120, P1[2:] + P1[:2], L1, kpat=(0, 2), swing=0.08, level=lambda t: 0.6)
+    for i, (q, pan) in enumerate(((38, .8), (38.5, -.8), (39, .2))): put(sfx, bell(m((84, 88, 91)[i]), 0.7), b(q), 0.14, pan * 0.5); put(sfx, pop(360 + 60 * i), b(q), 0.4, pan * 0.4); flaps(q, 1.6, 4.6, 0.2, pan)
+    put(sfx, tapn(), 20.3, 0.7)
+    for i, q in enumerate((40.7, 40.95, 41.2)): turn(q, 0.95, 120 - 14 * i, (0.6, -0.6, 0)[i]); put(mus, bell(m((79, 84, 88)[i]), 0.9), b(q + 0.72), 0.14)
+    put(mus, K_, b(44), 0.7); put(mus, stab([m(n) for n in (60, 64, 67, 71, 76)], 0.7), b(44), 0.35); put(mus, bass(m(36), 0.6), b(44), 0.45); [put(mus, marim(m(n)), b(44) + 0.05 * k, 0.3) for k, n in enumerate((72, 76, 79, 84))]
+    say = [(0, 0.12), (1, 2.22), (2, 5.3), (3, 6.85), (4, 11.5), (5, 12.25), (6, 13.0), (7, 13.72), (8, 15.05), (9, 18.05), (10, 20.85)]
 spans = []
 for i, t0 in say:
     x, sr = sf.read(ROOT / f"assets/vo/line{i}.wav"); x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
